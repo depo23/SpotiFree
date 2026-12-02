@@ -66,6 +66,14 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
         stack.clear()
     }
 
+    // Shows the web player and opens its account menu (profile, account, settings, log out).
+    fun openProfile() {
+        showHome = false
+        screen = MaterialScreen.None
+        stack.clear()
+        MaterialUi.runJs("window.splOpenUserMenu&&window.splOpenUserMenu()")
+    }
+
     val pager = rememberPagerState(pageCount = { 2 })
     val pagerScope = rememberCoroutineScope()
 
@@ -189,6 +197,10 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
         }
         // Pages opened from home, library or search keep the mini player on top, like Spotify.
         val page = screen
+        // Account circle, top right, level with the SpotiFree title.
+        if (showHome && !showVideo && screen != MaterialScreen.Player) {
+            ProfileCircle(onClick = { openProfile() }, modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 20.dp))
+        }
         if (!showVideo && state.hasTrack && (page is MaterialScreen.Artist || page is MaterialScreen.Collection)) {
             MaterialMiniPlayer(
                 state = state,

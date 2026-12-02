@@ -552,6 +552,18 @@ object NativeApi {
                 home: function(refresh){ return window.splNativeHome(!!refresh); },
                 queue: function(){ return window.splNativeQueue(); }
             };
+            function userButton(){ return document.querySelector('[data-testid="user-widget-link"]'); }
+            OPS.profile = async function(){
+                for (var i = 0; i < 40 && !userButton(); i++) await sleep(500);
+                var b = userButton();
+                if (!b) throw new Error('no user button');
+                var img = b.querySelector('img') || (b.parentElement && b.parentElement.querySelector('img'));
+                return { name: b.getAttribute('aria-label') || (b.textContent || '').trim(), image: (img && img.src) || '' };
+            };
+            window.splOpenUserMenu = function(){
+                var b = userButton();
+                if (b) b.click(); else try { AndBridge.dbg('w', 'user menu: button not found'); } catch(e){}
+            };
             window.splNative = function(reqId, op, argStr){
                 var arg = null;
                 try { arg = JSON.parse(argStr); } catch(e){ arg = argStr; }

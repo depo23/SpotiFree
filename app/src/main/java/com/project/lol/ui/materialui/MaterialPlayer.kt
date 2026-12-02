@@ -47,8 +47,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import org.json.JSONArray
 import org.json.JSONObject
-import compose.icons.tablericons.Share
-import kotlinx.coroutines.launch
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -537,17 +535,11 @@ private fun QueueSheet(state: MaterialPlayerState, onDismiss: () -> Unit) {
     }
 }
 
-/** Share icon for the playing track; its id is asked from the web player on tap. */
+/** Share icon for the playing track; its id is asked from the web player on use. */
 @Composable
 private fun ShareCurrentTrack() {
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    androidx.compose.material3.IconButton(onClick = {
-        scope.launch {
-            val id = try { JSONObject(MaterialCalls.call("track", JSONObject.quote(""))).optString("id", "") } catch (_: Exception) { "" }
-            if (id.isNotEmpty()) shareSpotify(ctx, "spotify:track:$id")
-        }
-    }) {
-        androidx.compose.material3.Icon(compose.icons.TablerIcons.Share, contentDescription = "Share", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+    ShareButton(getUri = {
+        val id = try { JSONObject(MaterialCalls.call("track", JSONObject.quote(""))).optString("id", "") } catch (_: Exception) { "" }
+        if (id.isEmpty()) "" else "spotify:track:$id"
+    })
 }
