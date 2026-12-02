@@ -1,4 +1,4 @@
-## SpotiFree v2.6.0
+## SpotiFree v2.7.0
 
-- Album and playlist pages: Download is now an icon, so the share icon is always visible.
-- Material UI: the round app button moved to the top left, next to a large SpotiFree title. Tapping the icon opens the same options as before.
+- Material UI: the profile circle is back at the top right. Tap it to open the account menu in the web player.
+- The share icon now opens a small panel with "Copy link" and "Share…".
