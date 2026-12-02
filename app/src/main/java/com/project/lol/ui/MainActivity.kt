@@ -641,6 +641,7 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
 
                         if (hideTopBar && !pipFilling) {
                             QuickAccessOverlay(
+                                showTitle = materialUi,
                                 onOpenSettings = { settingsDialogOpen = true }
                             )
                         }
@@ -840,23 +841,39 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
     }
 
     @Composable
-    private fun QuickAccessOverlay(onOpenSettings: () -> Unit) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            Box(
-                modifier = Modifier
-                    .padding(top = 4.dp)
-                    .size(44.dp)
-                    .shadow(6.dp, CircleShape)
-                    .clip(CircleShape)
-                    .clickable(onClick = onOpenSettings),
-                contentAlignment = Alignment.Center
+    private fun QuickAccessOverlay(showTitle: Boolean, onOpenSettings: () -> Unit) {
+        // Material UI gets an iOS-style large title with the icon on the left; over the
+        // web player the icon stays centered so it doesn't cover the page's own header.
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = if (showTitle) Alignment.TopStart else Alignment.TopCenter) {
+            Row(
+                modifier = Modifier.padding(top = 4.dp, start = if (showTitle) 20.dp else 0.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_launcher_playstore),
-                    contentDescription = stringResource(R.string.main_quick_settings),
-                    tint = Color.Unspecified,
-                    modifier = Modifier.fillMaxSize()
-                )
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .shadow(6.dp, CircleShape)
+                        .clip(CircleShape)
+                        .clickable(onClick = onOpenSettings),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_launcher_playstore),
+                        contentDescription = stringResource(R.string.main_quick_settings),
+                        tint = Color.Unspecified,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                if (showTitle) {
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        text = "SpotiFree",
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1
+                    )
+                }
             }
         }
     }
