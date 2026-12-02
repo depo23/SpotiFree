@@ -303,6 +303,7 @@ private fun TopResult(hit: SearchHit, onClick: () -> Unit) {
                     overflow = TextOverflow.Ellipsis
                 )
             }
+            ShareButton(hit.uri)
         }
     }
 }
@@ -329,6 +330,7 @@ private fun HitRow(hit: SearchHit, shape: Shape, onClick: () -> Unit) {
                 val sub = hit.subtitle.ifEmpty { hit.type.replaceFirstChar { it.uppercase() } }
                 Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            ShareButton(hit.uri)
         }
     }
 }

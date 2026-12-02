@@ -127,6 +127,7 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
                                     Text("Download", modifier = Modifier.padding(start = 6.dp))
                                 }
                                 SaveButton(uri)
+                                ShareButton(uri)
                             }
                             note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         }
@@ -136,6 +137,7 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
                             image = if (d.album) null else t.image,
                             title = t.name,
                             subtitle = t.artist,
+                            shareUri = t.uri,
                             onSubtitleClick = if (t.artistUri.isNotEmpty()) ({ onOpenArtist(t.artistUri) }) else null,
                             trailing = if (t.durationMs > 0) (t.durationMs / 1000).let { s -> String.format(Locale.US, "%d:%02d", s / 60, s % 60) } else null,
                             onClick = { MaterialUi.runJs("playFromUri(${JSONObject.quote(t.uri)}, ${JSONObject.quote(uri)})") }

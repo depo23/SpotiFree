@@ -153,6 +153,8 @@ fun MaterialArtistScreen(uri: String, onBack: () -> Unit, onOpenWeb: (String) ->
                             }
                             Spacer(Modifier.width(12.dp))
                             FollowButton(uri)
+                            Spacer(Modifier.width(4.dp))
+                            ShareButton(uri)
                         }
                     }
                     if (d.tracks.isNotEmpty()) {
@@ -191,6 +193,7 @@ fun MaterialArtistScreen(uri: String, onBack: () -> Unit, onOpenWeb: (String) ->
                                         }
                                         Text(fmtDuration(t.durationMs), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
+                                    ShareButton(t.uri)
                                 }
                             }
                         }

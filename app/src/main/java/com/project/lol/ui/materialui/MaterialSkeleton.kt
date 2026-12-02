@@ -113,7 +113,8 @@ fun MediaRow(
     trailing: String? = null,
     round: Boolean = false,
     size: Int = 48,
-    onSubtitleClick: (() -> Unit)? = null
+    onSubtitleClick: (() -> Unit)? = null,
+    shareUri: String? = null
 ) {
     Row(
         androidx.compose.ui.Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 8.dp),
@@ -126,5 +127,6 @@ fun MediaRow(
                 modifier = if (onSubtitleClick != null) Modifier.clickable(onClick = onSubtitleClick) else Modifier)
         }
         if (trailing != null) Text(trailing, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp))
+        if (shareUri != null) ShareButton(shareUri)
     }
 }
