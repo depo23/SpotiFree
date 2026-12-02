@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -109,12 +109,12 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
                                 Text(d.subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(top = 4.dp).then(if (d.artistUri.isNotEmpty()) Modifier.clickable { onOpenArtist(d.artistUri) } else Modifier))
                             }
-                            Row(Modifier.padding(top = 16.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(Modifier.padding(top = 16.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Button(onClick = { MaterialUi.runJs("playFromUri(${JSONObject.quote(uri)}, ${JSONObject.quote(uri)})") }) {
                                     Icon(TablerIcons.PlayerPlay, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Text("Play", modifier = Modifier.padding(start = 6.dp))
                                 }
-                                FilledTonalButton(onClick = {
+                                FilledTonalIconButton(onClick = {
                                     note = "Downloading…"
                                     scope.launch {
                                         val parts = uri.split(":")
@@ -123,8 +123,7 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
                                         note = if (err.isNotEmpty()) "Download failed: $err" else "Download started"
                                     }
                                 }) {
-                                    Icon(DownloadIcon, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Text("Download", modifier = Modifier.padding(start = 6.dp))
+                                    Icon(DownloadIcon, contentDescription = "Download", modifier = Modifier.size(18.dp))
                                 }
                                 SaveButton(uri)
                                 ShareButton(uri)
