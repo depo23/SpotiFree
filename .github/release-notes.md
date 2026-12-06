@@ -1,3 +1,4 @@
-## SpotiFree v2.7.5
+## SpotiFree v2.7.6
 
-- Library now reloads after you save or remove a playlist, album or artist, so the change shows up right away instead of after restarting the app.
+- Heart and Follow buttons respond instantly: the icon changes and the phone vibrates on tap, and an unsaved item disappears from Library at once. Spotify is updated in the background and Library reloads after a short delay.
+- Hearts show the right state immediately when a page opens, using the Library already loaded.
