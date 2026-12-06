@@ -41,6 +41,13 @@ import org.json.JSONObject
 
 data class LibraryItem(val uri: String, val name: String, val image: String, val subtitle: String, val kind: String)
 
+/** Bumped when something is saved or removed elsewhere, so an open Library reloads. */
+object LibrarySync {
+    var version by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+    fun bump() { version++ }
+}
+
 // Survives leaving the tab; refreshed each time the tab opens.
 private var cachedLibrary: List<LibraryItem>? = null
 
@@ -75,7 +82,10 @@ fun MaterialLibraryScreen(onOpen: (LibraryItem) -> Unit, onHome: () -> Unit) {
     var reload by remember { mutableIntStateOf(0) }
 
     val ctx = LocalContext.current
-    LaunchedEffect(reload) {
+    var seenVersion by remember { mutableIntStateOf(LibrarySync.version) }
+    LaunchedEffect(reload, LibrarySync.version) {
+        // Spotify's library list lags a moment behind a save or remove.
+        if (LibrarySync.version != seenVersion) { seenVersion = LibrarySync.version; kotlinx.coroutines.delay(1500) }
         // Saved library draws at once, then is refreshed each time the tab opens.
         if (items == null) MaterialStore.get(ctx, "library")?.let { e -> items = try { parseLibrary(e.json).first } catch (_: Exception) { null } }
         error = null

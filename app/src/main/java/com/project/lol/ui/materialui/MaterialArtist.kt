@@ -296,7 +296,7 @@ private fun FollowButton(uri: String) {
             scope.launch {
                 val arg = JSONObject().put("uri", uri).put("on", next).toString()
                 val ok = try { !JSONObject(MaterialCalls.call("setSaved", arg)).has("error") } catch (_: Exception) { false }
-                if (!ok) following = !next
+                if (ok) LibrarySync.bump() else following = !next
             }
         }
     ) {

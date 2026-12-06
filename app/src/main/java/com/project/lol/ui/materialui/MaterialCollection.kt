@@ -168,6 +168,7 @@ private fun SaveButton(uri: String) {
         scope.launch {
             val arg = JSONObject().put("uri", uri).put("on", next).toString()
             val err = try { JSONObject(MaterialCalls.call("setSaved", arg)).optString("error", "") } catch (e: Exception) { e.message ?: "failed" }
+            if (err.isEmpty()) LibrarySync.bump()
             if (err.isNotEmpty()) {
                 saved = !next
                 android.widget.Toast.makeText(ctx, err, android.widget.Toast.LENGTH_LONG).show()
