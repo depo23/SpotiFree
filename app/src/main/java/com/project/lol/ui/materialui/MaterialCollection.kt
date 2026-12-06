@@ -157,6 +157,7 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
 private fun SaveButton(uri: String) {
     var saved by remember(uri) { mutableStateOf<Boolean?>(null) }
     val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
     LaunchedEffect(uri) {
         saved = try { JSONObject(MaterialCalls.call("saved", JSONObject.quote(uri))).optBoolean("saved") } catch (_: Exception) { false }
     }
@@ -166,8 +167,11 @@ private fun SaveButton(uri: String) {
         saved = next
         scope.launch {
             val arg = JSONObject().put("uri", uri).put("on", next).toString()
-            val ok = try { !JSONObject(MaterialCalls.call("setSaved", arg)).has("error") } catch (_: Exception) { false }
-            if (!ok) saved = !next
+            val err = try { JSONObject(MaterialCalls.call("setSaved", arg)).optString("error", "") } catch (e: Exception) { e.message ?: "failed" }
+            if (err.isNotEmpty()) {
+                saved = !next
+                android.widget.Toast.makeText(ctx, err, android.widget.Toast.LENGTH_LONG).show()
+            }
         }
     }) {
         Icon(

@@ -315,15 +315,23 @@ object NativeApi {
                 return { items: out };
             };
             /* Saved / followed state for any entity (artists are followed through the library). */
-            window.splNativeSaved = async function(uri){
+            async function lookupSaved(uri){
                 var d = await window.splGql('areEntitiesInLibrary', { uris: [uri] });
                 var l = d && d.lookup && d.lookup[0];
-                return { saved: !!(l && l.data && l.data.saved) };
+                try { AndBridge.dbg('i', 'saved? ' + uri + ' -> ' + JSON.stringify(l)); } catch(e){}
+                return !!(l && l.data && (l.data.saved || l.data.isSaved || l.data.inLibrary));
+            }
+            window.splNativeSaved = async function(uri){
+                return { saved: await lookupSaved(uri) };
             };
             window.splNativeSetSaved = async function(arg){
-                var on = arg.on, uri = arg.uri;
-                await window.splGql(on ? 'addToLibrary' : 'removeFromLibrary', { libraryItemUris: [uri] });
-                return { saved: !!on };
+                var on = !!arg.on, uri = arg.uri;
+                var res = await window.splGql(on ? 'addToLibrary' : 'removeFromLibrary', { libraryItemUris: [uri] });
+                try { AndBridge.dbg('i', (on ? 'save ' : 'unsave ') + uri + ' -> ' + JSON.stringify(res).slice(0, 300)); } catch(e){}
+                // Check what the server really stored, so a silent no-op is reported instead of ignored.
+                var now = await lookupSaved(uri);
+                if (now !== on) throw new Error('Spotify did not ' + (on ? 'save' : 'remove') + ' it');
+                return { saved: now };
             };
             window.splNativePresave = async function(uri){
                 await window.splGql('addToLibrary', { libraryItemUris: [uri] });
