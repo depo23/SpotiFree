@@ -1,3 +1,3 @@
-## SpotiFree v2.7.3
+## SpotiFree v2.7.4
 
-- Playlist heart now works: it follows or unfollows the playlist through Spotify's web API and reads its real state, so followed playlists show a filled heart. (Spotify's library request does not accept playlists.)
+- Playlist heart: Spotify's web API was rate-limiting the app (HTTP 429), so saving now uses the web player's own "Add to Your Library" button on the playlist page. A playlist's heart is filled when it is in your library.
