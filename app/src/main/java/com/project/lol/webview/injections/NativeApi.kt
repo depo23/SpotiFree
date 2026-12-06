@@ -194,7 +194,7 @@ object NativeApi {
                 var hashes = known ? [known] : await hashesFor(op);
                 if (!hashes.length) throw new Error('no query id for ' + op);
                 var scanned = !known;
-                var last = '';
+                var last = '', lastMsg = '';
                 for (var h = 0; h < hashes.length; h++) {
                     var vars = Object.assign({}, variables || {});
                     for (var attempt = 0; attempt < 4; attempt++) {
@@ -208,6 +208,7 @@ object NativeApi {
                         last = 'http ' + r.status + ' ' + String(r.text || '').slice(0, 300);
                         try { AndBridge.dbg('s', 'gql ' + op + ' #' + h + ' vars=' + JSON.stringify(vars) + ' -> ' + last); } catch(e){}
                         var msg = (r.json && r.json.errors && r.json.errors[0] && r.json.errors[0].message) || r.text || '';
+                        lastMsg = msg;
                         var miss = /missing variable [`'"]?\$?([A-Za-z_]+)[`'"]?(?:.*?type [`'"]?([A-Za-z_]+))?/i.exec(msg) ||
                                    /[Vv]ariable [`'"]?\$?([A-Za-z_]+)[`'"]?[^.]*(?:not provided|required|was not)/.exec(msg);
                         var extra = /[Vv]ariable [`'"]?\$?([A-Za-z_]+)[`'"]?[^.]*(not (defined|used|declared)|unknown|unexpected)/.exec(msg);
@@ -221,7 +222,9 @@ object NativeApi {
                 try { localStorage.removeItem('sp_hash_' + op); } catch(e){}
                 delete window.splOpHashes[op];
                 if (!scanned) return window.splGql(op, variables);
-                throw new Error(op + ' failed: ' + last.slice(0, 160));
+                var err = new Error(op + ' failed: ' + String(lastMsg || last).slice(0, 200));
+                err.gqlMessage = lastMsg;
+                throw err;
             };
             /* A value for a variable the server says is missing. Enum-like values are read from
                the web player's bundles, where the page passes them (e.g. name:"SOME_VALUE"). */
@@ -315,6 +318,16 @@ object NativeApi {
                 return { items: out };
             };
             /* Saved / followed state for any entity (artists are followed through the library). */
+            /* Fallback for playlists and albums when the library mutation is refused. */
+            async function restSave(uri, on, cause){
+                var p = uri.split(':'), id = p[2], type = p[1], url, method = on ? 'PUT' : 'DELETE';
+                if (type === 'playlist') url = 'https://api.spotify.com/v1/playlists/' + id + '/followers';
+                else if (type === 'album') url = 'https://api.spotify.com/v1/me/albums?ids=' + id;
+                else throw cause;
+                var r = await fetch(url, { method: method, headers: { 'Authorization': window.spotAuthToken, 'Content-Type': 'application/json' }, body: type === 'playlist' ? '{"public":false}' : undefined });
+                try { AndBridge.dbg('i', 'rest ' + method + ' ' + type + ' -> http ' + r.status); } catch(e){}
+                if (!r.ok) throw new Error((cause && cause.message || 'failed') + ' / rest http ' + r.status);
+            }
             async function lookupSaved(uri){
                 var d = await window.splGql('areEntitiesInLibrary', { uris: [uri] });
                 var l = d && d.lookup && d.lookup[0];
@@ -326,8 +339,13 @@ object NativeApi {
             };
             window.splNativeSetSaved = async function(arg){
                 var on = !!arg.on, uri = arg.uri;
-                var res = await window.splGql(on ? 'addToLibrary' : 'removeFromLibrary', { libraryItemUris: [uri] });
-                try { AndBridge.dbg('i', (on ? 'save ' : 'unsave ') + uri + ' -> ' + JSON.stringify(res).slice(0, 300)); } catch(e){}
+                try {
+                    var res = await window.splGql(on ? 'addToLibrary' : 'removeFromLibrary', { libraryItemUris: [uri] });
+                    try { AndBridge.dbg('i', (on ? 'save ' : 'unsave ') + uri + ' -> ' + JSON.stringify(res).slice(0, 300)); } catch(e){}
+                } catch(e) {
+                    try { AndBridge.dbg('w', 'library mutation failed, trying the REST api: ' + e.message); } catch(_){}
+                    await restSave(uri, on, e);
+                }
                 // Check what the server really stored, so a silent no-op is reported instead of ignored.
                 var now = await lookupSaved(uri);
                 if (now !== on) throw new Error('Spotify did not ' + (on ? 'save' : 'remove') + ' it');
