@@ -328,7 +328,22 @@ object NativeApi {
                 try { AndBridge.dbg('i', 'rest ' + method + ' ' + type + ' -> http ' + r.status); } catch(e){}
                 if (!r.ok) throw new Error((cause && cause.message || 'failed') + ' / rest http ' + r.status);
             }
+            /* Playlists are not library items in the library query; their follow state comes from the web API. */
+            async function playlistSaved(uri){
+                var h = { 'Authorization': window.spotAuthToken };
+                if (!window.__splMeId) {
+                    var me = await fetch('https://api.spotify.com/v1/me', { headers: h });
+                    if (!me.ok) throw new Error('profile http ' + me.status);
+                    window.__splMeId = (await me.json()).id;
+                }
+                var r = await fetch('https://api.spotify.com/v1/playlists/' + uri.split(':')[2] + '/followers/contains?ids=' + encodeURIComponent(window.__splMeId), { headers: h });
+                if (!r.ok) throw new Error('followers http ' + r.status);
+                var j = await r.json();
+                try { AndBridge.dbg('i', 'playlist saved? ' + uri + ' -> ' + JSON.stringify(j)); } catch(e){}
+                return !!(j && j[0]);
+            }
             async function lookupSaved(uri){
+                if (uri.indexOf(':playlist:') !== -1) return playlistSaved(uri);
                 var d = await window.splGql('areEntitiesInLibrary', { uris: [uri] });
                 var l = d && d.lookup && d.lookup[0];
                 try { AndBridge.dbg('i', 'saved? ' + uri + ' -> ' + JSON.stringify(l)); } catch(e){}
@@ -340,6 +355,7 @@ object NativeApi {
             window.splNativeSetSaved = async function(arg){
                 var on = !!arg.on, uri = arg.uri;
                 try {
+                    if (uri.indexOf(':playlist:') !== -1) throw new Error('playlists use the web api');
                     var res = await window.splGql(on ? 'addToLibrary' : 'removeFromLibrary', { libraryItemUris: [uri] });
                     try { AndBridge.dbg('i', (on ? 'save ' : 'unsave ') + uri + ' -> ' + JSON.stringify(res).slice(0, 300)); } catch(e){}
                 } catch(e) {
