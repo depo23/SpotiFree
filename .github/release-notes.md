@@ -1,3 +1,3 @@
-## SpotiFree v2.7.4
+## SpotiFree v2.7.5
 
-- Playlist heart: Spotify's web API was rate-limiting the app (HTTP 429), so saving now uses the web player's own "Add to Your Library" button on the playlist page. A playlist's heart is filled when it is in your library.
+- Library now reloads after you save or remove a playlist, album or artist, so the change shows up right away instead of after restarting the app.
