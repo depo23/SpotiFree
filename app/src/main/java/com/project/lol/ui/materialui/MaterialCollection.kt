@@ -155,22 +155,28 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
 /** Heart toggle that adds the album or playlist to the library, like liking a track. */
 @Composable
 private fun SaveButton(uri: String) {
-    var saved by remember(uri) { mutableStateOf<Boolean?>(null) }
+    var saved by remember(uri) { mutableStateOf(LibrarySync.known(uri)) }
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     LaunchedEffect(uri) {
-        saved = try { JSONObject(MaterialCalls.call("saved", JSONObject.quote(uri))).optBoolean("saved") } catch (_: Exception) { false }
+        // The heart already shows the best instant answer; Spotify's answer settles it unless the user tapped meanwhile.
+        val answer = try { JSONObject(MaterialCalls.call("saved", JSONObject.quote(uri))).optBoolean("saved") } catch (_: Exception) { false }
+        saved = LibrarySync.chosen(uri) ?: answer
     }
     val on = saved == true
     IconButton(enabled = saved != null, onClick = {
         val next = !on
         saved = next
+        LibrarySync.choose(uri, next)
+        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
         scope.launch {
             val arg = JSONObject().put("uri", uri).put("on", next).toString()
             val err = try { JSONObject(MaterialCalls.call("setSaved", arg)).optString("error", "") } catch (e: Exception) { e.message ?: "failed" }
             if (err.isEmpty()) LibrarySync.bump()
             if (err.isNotEmpty()) {
                 saved = !next
+                LibrarySync.choose(uri, !next)
                 android.widget.Toast.makeText(ctx, err, android.widget.Toast.LENGTH_LONG).show()
             }
         }

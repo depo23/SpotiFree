@@ -46,6 +46,13 @@ object LibrarySync {
     var version by androidx.compose.runtime.mutableIntStateOf(0)
         private set
     fun bump() { version++ }
+
+    // What the user just chose, shown at once while Spotify catches up (kept for 10 minutes).
+    private val overrides = androidx.compose.runtime.mutableStateMapOf<String, Pair<Boolean, Long>>()
+    fun choose(uri: String, on: Boolean) { overrides[uri] = on to System.currentTimeMillis() }
+    fun chosen(uri: String): Boolean? = overrides[uri]?.takeIf { System.currentTimeMillis() - it.second < 600_000 }?.first
+    /** Best instant answer for a heart: the user's own tap, else the library already loaded. */
+    fun known(uri: String): Boolean? = chosen(uri) ?: cachedLibrary?.let { l -> l.any { it.uri == uri } }
 }
 
 // Survives leaving the tab; refreshed each time the tab opens.
@@ -119,7 +126,7 @@ fun MaterialLibraryScreen(onOpen: (LibraryItem) -> Unit, onHome: () -> Unit) {
             when {
                 list != null -> {
                     val q = query.trim().lowercase()
-                    val shown = list.filter { (filter == null || it.kind == filter || (filter == "album" && it.kind == "prerelease")) &&
+                    val shown = list.filter { LibrarySync.chosen(it.uri) != false }.filter { (filter == null || it.kind == filter || (filter == "album" && it.kind == "prerelease")) &&
                         (q.isEmpty() || it.name.lowercase().contains(q) || it.subtitle.lowercase().contains(q)) }
                     LazyColumn(contentPadding = PaddingValues(top = 8.dp, bottom = 180.dp)) {
                         items(shown, key = { it.uri }) { item ->

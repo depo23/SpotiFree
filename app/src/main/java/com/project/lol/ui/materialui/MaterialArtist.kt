@@ -282,10 +282,12 @@ private fun SectionTitle(text: String) {
 /** Follow / Following toggle; artists are followed through the library, as in the web player. */
 @Composable
 private fun FollowButton(uri: String) {
-    var following by remember(uri) { mutableStateOf<Boolean?>(null) }
+    var following by remember(uri) { mutableStateOf(LibrarySync.known(uri)) }
     val scope = rememberCoroutineScope()
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     LaunchedEffect(uri) {
-        following = try { JSONObject(MaterialCalls.call("saved", JSONObject.quote(uri))).optBoolean("saved") } catch (_: Exception) { false }
+        val answer = try { JSONObject(MaterialCalls.call("saved", JSONObject.quote(uri))).optBoolean("saved") } catch (_: Exception) { false }
+        following = LibrarySync.chosen(uri) ?: answer
     }
     val on = following == true
     OutlinedButton(
@@ -293,10 +295,12 @@ private fun FollowButton(uri: String) {
         onClick = {
             val next = !on
             following = next
+            LibrarySync.choose(uri, next)
+            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
             scope.launch {
                 val arg = JSONObject().put("uri", uri).put("on", next).toString()
                 val ok = try { !JSONObject(MaterialCalls.call("setSaved", arg)).has("error") } catch (_: Exception) { false }
-                if (ok) LibrarySync.bump() else following = !next
+                if (ok) LibrarySync.bump() else { following = !next; LibrarySync.choose(uri, !next) }
             }
         }
     ) {
