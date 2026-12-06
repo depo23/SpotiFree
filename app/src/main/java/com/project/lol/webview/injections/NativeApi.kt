@@ -318,32 +318,41 @@ object NativeApi {
                 return { items: out };
             };
             /* Saved / followed state for any entity (artists are followed through the library). */
-            /* Fallback for playlists and albums when the library mutation is refused. */
-            async function restSave(uri, on, cause){
-                var p = uri.split(':'), id = p[2], type = p[1], url, method = on ? 'PUT' : 'DELETE';
-                if (type === 'playlist') url = 'https://api.spotify.com/v1/playlists/' + id + '/followers';
-                else if (type === 'album') url = 'https://api.spotify.com/v1/me/albums?ids=' + id;
-                else throw cause;
-                var r = await fetch(url, { method: method, headers: { 'Authorization': window.spotAuthToken, 'Content-Type': 'application/json' }, body: type === 'playlist' ? '{"public":false}' : undefined });
-                try { AndBridge.dbg('i', 'rest ' + method + ' ' + type + ' -> http ' + r.status); } catch(e){}
-                if (!r.ok) throw new Error((cause && cause.message || 'failed') + ' / rest http ' + r.status);
-            }
-            /* Playlists are not library items in the library query; their follow state comes from the web API. */
-            async function playlistSaved(uri){
-                var h = { 'Authorization': window.spotAuthToken };
-                if (!window.__splMeId) {
-                    var me = await fetch('https://api.spotify.com/v1/me', { headers: h });
-                    if (!me.ok) throw new Error('profile http ' + me.status);
-                    window.__splMeId = (await me.json()).id;
+            /* Playlists: Spotify's library query and the v1 web api both refuse them, so the web
+               player's own "Add to Your Library" button on the playlist page does the work. */
+            async function libraryHas(uri, fresh){
+                var c = window.__splLibUris;
+                if (!c || fresh || Date.now() - c.at > 60000) {
+                    var lib = await window.splNativeLibrary();
+                    c = window.__splLibUris = { at: Date.now(), set: {} };
+                    ((lib && lib.items) || []).forEach(function(i){ c.set[i.uri] = 1; });
                 }
-                var r = await fetch('https://api.spotify.com/v1/playlists/' + uri.split(':')[2] + '/followers/contains?ids=' + encodeURIComponent(window.__splMeId), { headers: h });
-                if (!r.ok) throw new Error('followers http ' + r.status);
-                var j = await r.json();
-                try { AndBridge.dbg('i', 'playlist saved? ' + uri + ' -> ' + JSON.stringify(j)); } catch(e){}
-                return !!(j && j[0]);
+                return !!c.set[uri];
+            }
+            function libraryButton(){
+                var bs = document.querySelectorAll('main button[aria-label], [data-testid="action-bar-row"] button[aria-label]');
+                for (var i = 0; i < bs.length; i++) {
+                    if (/library/i.test(bs[i].getAttribute('aria-label') || '') && !/^(your library|collapse|expand)/i.test(bs[i].getAttribute('aria-label'))) return bs[i];
+                }
+                return null;
+            }
+            async function pageToggle(uri, on){
+                var id = uri.split(':')[2];
+                if (location.pathname.indexOf('/playlist/' + id) !== 0) window.splNativeNav('/playlist/' + id);
+                var b = null;
+                for (var i = 0; i < 40 && !(b = libraryButton()); i++) await sleep(400);
+                if (!b) throw new Error('the web page has no save button for this playlist');
+                var isSaved = function(x){ return /remove|saved/i.test(x.getAttribute('aria-label') || ''); };
+                try { AndBridge.dbg('i', 'playlist button: ' + b.getAttribute('aria-label')); } catch(e){}
+                if (isSaved(b) !== on) {
+                    b.click();
+                    for (var j = 0; j < 15; j++) { await sleep(300); b = libraryButton() || b; if (isSaved(b) === on) break; }
+                }
+                if (isSaved(b) !== on) throw new Error('Spotify did not ' + (on ? 'save' : 'remove') + ' the playlist');
+                window.__splLibUris = null;
             }
             async function lookupSaved(uri){
-                if (uri.indexOf(':playlist:') !== -1) return playlistSaved(uri);
+                if (uri.indexOf(':playlist:') !== -1) return libraryHas(uri, false);
                 var d = await window.splGql('areEntitiesInLibrary', { uris: [uri] });
                 var l = d && d.lookup && d.lookup[0];
                 try { AndBridge.dbg('i', 'saved? ' + uri + ' -> ' + JSON.stringify(l)); } catch(e){}
@@ -354,14 +363,9 @@ object NativeApi {
             };
             window.splNativeSetSaved = async function(arg){
                 var on = !!arg.on, uri = arg.uri;
-                try {
-                    if (uri.indexOf(':playlist:') !== -1) throw new Error('playlists use the web api');
-                    var res = await window.splGql(on ? 'addToLibrary' : 'removeFromLibrary', { libraryItemUris: [uri] });
-                    try { AndBridge.dbg('i', (on ? 'save ' : 'unsave ') + uri + ' -> ' + JSON.stringify(res).slice(0, 300)); } catch(e){}
-                } catch(e) {
-                    try { AndBridge.dbg('w', 'library mutation failed, trying the REST api: ' + e.message); } catch(_){}
-                    await restSave(uri, on, e);
-                }
+                if (uri.indexOf(':playlist:') !== -1) { await pageToggle(uri, on); return { saved: on }; }
+                var res = await window.splGql(on ? 'addToLibrary' : 'removeFromLibrary', { libraryItemUris: [uri] });
+                try { AndBridge.dbg('i', (on ? 'save ' : 'unsave ') + uri + ' -> ' + JSON.stringify(res).slice(0, 300)); } catch(e){}
                 // Check what the server really stored, so a silent no-op is reported instead of ignored.
                 var now = await lookupSaved(uri);
                 if (now !== on) throw new Error('Spotify did not ' + (on ? 'save' : 'remove') + ' it');
