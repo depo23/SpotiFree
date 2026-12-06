@@ -1,3 +1,3 @@
-## SpotiFree v2.7.2
+## SpotiFree v2.7.3
 
-- Album and playlist heart: when Spotify refuses the library request, the app now retries through Spotify's regular web API. If that fails too, the message shows Spotify's actual reason.
+- Playlist heart now works: it follows or unfollows the playlist through Spotify's web API and reads its real state, so followed playlists show a filled heart. (Spotify's library request does not accept playlists.)
