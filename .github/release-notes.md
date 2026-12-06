@@ -1,4 +1,3 @@
-## SpotiFree v2.7.0
+## SpotiFree v2.7.1
 
-- Material UI: the profile circle is back at the top right. Tap it to open the account menu in the web player.
-- The share icon now opens a small panel with "Copy link" and "Share…".
+- Album and playlist heart: after saving or removing, the app checks what Spotify actually stored. If it didn't apply, a message says why and the heart goes back, instead of doing nothing.
