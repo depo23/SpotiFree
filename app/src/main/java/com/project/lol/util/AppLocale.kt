@@ -13,7 +13,7 @@ object AppLocale {
 
     const val SYSTEM = "system"
 
-    val AVAILABLE: List<String> = listOf(SYSTEM, "en", "fr", "de", "es", "it", "pt", "ru", "id", "tr", "zh", "zh-TW", "zh-HK", "zh-MO", "zh-CN")
+    val AVAILABLE: List<String> = listOf(SYSTEM, "en", "fr", "de", "es", "it", "pt", "ru", "ar", "id", "tr", "zh", "zh-TW", "zh-HK", "zh-MO", "zh-CN")
 
     private val NATIVE_NAMES = mapOf(
         "en" to "English",
@@ -23,6 +23,7 @@ object AppLocale {
         "it" to "Italiano",
         "pt" to "Português",
         "ru" to "Русский",
+        "ar" to "العربية",
         "id" to "Bahasa Indonesia",
         "tr" to "Türkçe",
         "zh" to "简体中文",

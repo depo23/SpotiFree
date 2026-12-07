@@ -35,7 +35,7 @@ internal enum class DownloadUi { Idle, Downloading, Saved }
 
 /**
  * Download state of the playing track: downloading (tap cancels), saved (tap opens
- * "Remove downloaded file"), or not saved (tap downloads). [button] draws the trigger
+ * tr("Remove downloaded file")), or not saved (tap downloads). [button] draws the trigger
  * for each state; the menu anchors to it.
  */
 @Composable
@@ -76,7 +76,7 @@ internal fun DownloadControl(
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(
-                text = { Text("Remove downloaded file") },
+                text = { Text(tr("Remove downloaded file")) },
                 onClick = {
                     menu = false
                     val id = trackId
@@ -95,8 +95,8 @@ internal fun DownloadControl(
 @Composable
 internal fun DownloadIconFor(state: DownloadUi, size: Int = 22) {
     when (state) {
-        DownloadUi.Downloading -> Icon(TablerIcons.X, contentDescription = "Cancel download", modifier = Modifier.size(size.dp))
-        DownloadUi.Saved -> Icon(TablerIcons.CircleCheck, contentDescription = "Downloaded", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(size.dp))
-        DownloadUi.Idle -> Icon(DownloadIcon, contentDescription = "Download", modifier = Modifier.size(size.dp))
+        DownloadUi.Downloading -> Icon(TablerIcons.X, contentDescription = tr("Cancel download"), modifier = Modifier.size(size.dp))
+        DownloadUi.Saved -> Icon(TablerIcons.CircleCheck, contentDescription = tr("Downloaded"), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(size.dp))
+        DownloadUi.Idle -> Icon(DownloadIcon, contentDescription = tr("Download"), modifier = Modifier.size(size.dp))
     }
 }

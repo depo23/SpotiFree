@@ -112,7 +112,7 @@ fun MaterialVideoPlayer(state: MaterialPlayerState, onDismiss: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = { close() }) {
-                        Icon(TablerIcons.X, contentDescription = "Close", tint = Color.White)
+                        Icon(TablerIcons.X, contentDescription = tr("Close"), tint = Color.White)
                     }
                     Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
                         Text(state.title, color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -125,7 +125,7 @@ fun MaterialVideoPlayer(state: MaterialPlayerState, onDismiss: () -> Unit) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                         TextButtonLabel("-10") { MaterialUi.runJs("window.__splVfsBy&&window.__splVfsBy(-10)") }
                         FilledIconButton(onClick = { MaterialUi.runJs("window.__splVfsToggle&&window.__splVfsToggle()") }, modifier = Modifier.padding(horizontal = 20.dp).size(64.dp)) {
-                            Icon(if (info.paused) TablerIcons.PlayerPlay else TablerIcons.PlayerPause, contentDescription = "Play or pause", modifier = Modifier.size(32.dp))
+                            Icon(if (info.paused) TablerIcons.PlayerPlay else TablerIcons.PlayerPause, contentDescription = tr("Play or pause"), modifier = Modifier.size(32.dp))
                         }
                         TextButtonLabel("+10") { MaterialUi.runJs("window.__splVfsBy&&window.__splVfsBy(10)") }
                     }

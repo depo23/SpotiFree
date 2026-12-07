@@ -11,7 +11,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import android.widget.Toast
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalContext
+import com.project.lol.offline.DownloadManager
+import com.project.lol.offline.OfflineStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,7 +44,7 @@ import org.json.JSONObject
 import java.util.Locale
 
 private data class TrackArtist(val name: String, val uri: String)
-private data class TrackData(
+internal data class TrackData(
     val name: String, val image: String, val album: String, val albumUri: String, val year: String,
     val artists: List<TrackArtist>, val durationMs: Long, val plays: String
 )
@@ -59,7 +68,7 @@ fun MaterialTrackScreen(uri: String, onBack: () -> Unit, onOpenArtist: (String) 
 
     LaunchedEffect(uri) {
         val answer = MaterialCalls.call("trackInfo", JSONObject.quote(uri))
-        val parsed = try { parseTrack(answer) } catch (e: Exception) { null to (e.message ?: "Parse error") }
+        val parsed = try { parseTrack(answer) } catch (e: Exception) { null to (e.message ?: tr("Parse error")) }
         data = parsed.first
         if (data == null) error = parsed.second
     }
@@ -74,6 +83,9 @@ fun MaterialTrackScreen(uri: String, onBack: () -> Unit, onOpenArtist: (String) 
                 ) {
                     RemoteImage(d.image, Modifier.size(260.dp), MaterialTheme.shapes.large)
                     Text(d.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp))
+                    if (d.plays.isNotEmpty()) {
+                        Text(compactCount(d.plays) + " " + tr("plays"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+                    }
                     Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         d.artists.forEachIndexed { i, ar ->
                             Text(
@@ -97,18 +109,48 @@ fun MaterialTrackScreen(uri: String, onBack: () -> Unit, onOpenArtist: (String) 
                             MaterialUi.runJs("playFromUri(${JSONObject.quote(uri)}, ${JSONObject.quote(ctx)})")
                         }) {
                             Icon(TablerIcons.PlayerPlay, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Text("Play", modifier = Modifier.padding(start = 6.dp))
+                            Text(tr("Play"), modifier = Modifier.padding(start = 6.dp))
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            TrackDownloadButton(uri, d)
                             ShareButton(uri)
                             SaveButton(uri)
                         }
                     }
                 }
-                error != null -> Text("Could not load: $error", color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Center).padding(24.dp))
+                error != null -> Text(tr("Could not load") + ": $error", color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Center).padding(24.dp))
                 else -> Box(Modifier.statusBarsPadding().padding(top = 40.dp)) { ListSkeleton(rows = 2, header = 260.dp) }
             }
-            IconButton(onClick = onBack, modifier = Modifier.statusBarsPadding()) { Icon(TablerIcons.ArrowLeft, contentDescription = "Back") }
+            IconButton(onClick = onBack, modifier = Modifier.statusBarsPadding()) { Icon(TablerIcons.ArrowLeft, contentDescription = tr("Back")) }
         }
     }
+}
+
+/** Download button for a track page: downloads it with the app's own downloader, shows a check once saved. */
+@Composable
+private fun TrackDownloadButton(uri: String, d: TrackData) {
+    val ctx = LocalContext.current
+    val id = uri.substringAfterLast(':')
+    val downloading by DownloadManager.downloading.collectAsState()
+    val saved by produceState(false, id, downloading) {
+        value = withContext(Dispatchers.IO) { OfflineStore.isTrackSaved(ctx, id) }
+    }
+    val state = when {
+        downloading && DownloadManager.currentTrackId() == id -> DownloadUi.Downloading
+        saved -> DownloadUi.Saved
+        else -> DownloadUi.Idle
+    }
+    FilledTonalIconButton(onClick = {
+        when (state) {
+            DownloadUi.Downloading -> DownloadManager.cancelAll()
+            DownloadUi.Saved -> Toast.makeText(ctx, tr("Downloaded"), Toast.LENGTH_SHORT).show()
+            DownloadUi.Idle -> {
+                val payload = JSONObject()
+                    .put("trackId", id).put("title", d.name).put("artist", d.artists.joinToString(", ") { it.name })
+                    .put("album", d.album).put("cover", d.image).put("trackNumber", 0).put("discNumber", 0)
+                    .put("year", d.year.toIntOrNull() ?: 0)
+                MaterialUi.runJs("window.AndBridge&&AndBridge.downloadTrack(${JSONObject.quote(payload.toString())})")
+            }
+        }
+    }) { DownloadIconFor(state, 18) }
 }

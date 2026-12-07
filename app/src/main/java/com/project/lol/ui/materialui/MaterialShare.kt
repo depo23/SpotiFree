@@ -35,9 +35,9 @@ private fun spotifyUrl(uri: String): String? {
 }
 
 private fun copyLink(ctx: Context, url: String) {
-    ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Spotify link", url))
+    ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(tr("Spotify link"), url))
     // Android 13+ confirms copies itself.
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) Toast.makeText(ctx, "Link copied", Toast.LENGTH_SHORT).show()
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) Toast.makeText(ctx, tr("Link copied"), Toast.LENGTH_SHORT).show()
 }
 
 private fun sendLink(ctx: Context, url: String) {
@@ -57,11 +57,11 @@ fun ShareButton(modifier: Modifier = Modifier, getUri: suspend () -> String) {
     }
     Box(modifier) {
         IconButton(onClick = { open = true }) {
-            Icon(TablerIcons.Share, contentDescription = "Share", modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(TablerIcons.Share, contentDescription = tr("Share"), modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(text = { Text("Copy link") }, onClick = { run(::copyLink) })
-            DropdownMenuItem(text = { Text("Share…") }, onClick = { run(::sendLink) })
+            DropdownMenuItem(text = { Text(tr("Copy link")) }, onClick = { run(::copyLink) })
+            DropdownMenuItem(text = { Text(tr("Share…")) }, onClick = { run(::sendLink) })
         }
     }
 }

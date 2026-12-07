@@ -12,6 +12,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.project.lol.ui.materialui.tr
 
 /** Checks whether SpotiFree is the app that opens Spotify links, and offers to fix it. */
 object LinkHandlerCheck {
@@ -53,18 +54,15 @@ object LinkHandlerCheck {
 fun LinkHandlerDialog(onOpenSettings: () -> Unit, onLater: () -> Unit, onNever: () -> Unit) {
     AlertDialog(
         onDismissRequest = onLater,
-        title = { Text("Open Spotify links in SpotiFree?") },
+        title = { Text(tr("Open Spotify links in SpotiFree?")) },
         text = {
-            Text(
-                "Links to tracks, albums, playlists and artists open another app right now. " +
-                    "In the next screen choose \"Open supported links\" (or \"Open by default\") and select all the links."
-            )
+            Text(tr("link_dialog_body"))
         },
-        confirmButton = { TextButton(onClick = onOpenSettings) { Text("Open settings") } },
+        confirmButton = { TextButton(onClick = onOpenSettings) { Text(tr("Open settings")) } },
         dismissButton = {
             Column {
-                TextButton(onClick = onLater) { Text("Ask me later") }
-                TextButton(onClick = onNever) { Text("Don't ask again") }
+                TextButton(onClick = onLater) { Text(tr("Ask me later")) }
+                TextButton(onClick = onNever) { Text(tr("Don't ask again")) }
             }
         }
     )

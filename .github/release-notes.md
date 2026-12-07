@@ -1,5 +1,6 @@
-## SpotiFree v2.8.2
+## SpotiFree v2.9.0
 
-- Header buttons: Play is wider; download, share and like are grouped on the right (like on the far right).
-- Track rows in albums, playlists, artist pages, search and Library show the like heart instead of share.
-- Artist play counts are back (read from the web player's copy when Spotify's direct answer has none).
+- Track page: download button added (next to share and like).
+- Play counts shown as small regular text under the track title (artist pages and track page).
+- Languages: Arabic added; Material UI and the new link prompt are translated into Italian, French, Spanish, Portuguese, Turkish, Arabic and Russian. English stays the fallback. Missing update/Material strings added for it, fr, es, pt, tr, ru.
+- Faster lists: heart state is cached per item for 5 minutes and library lookups use a set, so long lists ask Spotify once per row.

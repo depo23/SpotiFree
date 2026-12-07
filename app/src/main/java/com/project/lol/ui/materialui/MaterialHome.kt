@@ -57,7 +57,7 @@ private var cachedHome: HomeData? = null
 private fun parseHome(json: String): Pair<HomeData?, String?> {
     val o = JSONObject(json)
     if (o.has("error")) return null to o.optString("error")
-    val secs = o.optJSONArray("sections") ?: return null to "No sections"
+    val secs = o.optJSONArray("sections") ?: return null to tr("No sections")
     val sections = (0 until secs.length()).map { i ->
         val s = secs.getJSONObject(i)
         val arr = s.optJSONArray("items")
@@ -84,7 +84,7 @@ fun MaterialHomeScreen(onOpenArtist: (String) -> Unit, onOpenCollection: (String
         if (cachedHome != null && reload == 0) return@LaunchedEffect
         error = null
         val answer = MaterialCalls.call("home", if (reload > 0) "true" else "false")
-        val parsed = try { parseHome(answer) } catch (e: Exception) { null to (e.message ?: "Parse error") }
+        val parsed = try { parseHome(answer) } catch (e: Exception) { null to (e.message ?: tr("Parse error")) }
         parsed.first?.let { data = it; cachedHome = it; MaterialStore.put(ctx, "home", answer) }
         error = parsed.second
     }
@@ -133,12 +133,12 @@ fun MaterialHomeScreen(onOpenArtist: (String) -> Unit, onOpenCollection: (String
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                d.greeting.ifEmpty { "Home" },
+                                d.greeting.ifEmpty { tr("Home") },
                                 style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.weight(1f)
                             )
-                            TextButton(onClick = onLibrary) { Text("Library") }
+                            TextButton(onClick = onLibrary) { Text(tr("Library")) }
                         }
                     }
                     note?.let { n -> item { Text(n, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) } }
@@ -171,11 +171,11 @@ fun MaterialHomeScreen(onOpenArtist: (String) -> Unit, onOpenCollection: (String
             } else {
                 if (error == null) HomeSkeleton()
                 else Column(modifier = Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Could not load home: $error", color = MaterialTheme.colorScheme.error)
+                    Text(tr("Could not load") + ": $error", color = MaterialTheme.colorScheme.error)
                     run {
                         Row {
-                            IconButton(onClick = { reload++ }) { Icon(TablerIcons.Refresh, contentDescription = "Retry") }
-                            IconButton(onClick = onShowWeb) { Icon(TablerIcons.World, contentDescription = "Web player") }
+                            IconButton(onClick = { reload++ }) { Icon(TablerIcons.Refresh, contentDescription = tr("Retry")) }
+                            IconButton(onClick = onShowWeb) { Icon(TablerIcons.World, contentDescription = tr("Web player")) }
                         }
                     }
                 }
@@ -228,9 +228,9 @@ private fun ShortcutTile(item: HomeItem, modifier: Modifier, onClick: () -> Unit
 private fun TileMenu(item: HomeItem, expanded: Boolean, onDismiss: () -> Unit, onOpenWeb: () -> Unit, onDownload: () -> Unit) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         if (item.uri.startsWith("spotify:album:") || item.uri.startsWith("spotify:playlist:")) {
-            DropdownMenuItem(text = { Text("Download") }, onClick = { onDismiss(); onDownload() })
+            DropdownMenuItem(text = { Text(tr("Download")) }, onClick = { onDismiss(); onDownload() })
         }
-        DropdownMenuItem(text = { Text("Open in web player") }, onClick = { onDismiss(); onOpenWeb() })
+        DropdownMenuItem(text = { Text(tr("Open in web player")) }, onClick = { onDismiss(); onOpenWeb() })
     }
 }
 

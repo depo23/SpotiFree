@@ -166,7 +166,7 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
                     .navigationBarsPadding()
                     .padding(end = 20.dp, bottom = if (state.hasTrack) 100.dp else 24.dp)
             ) {
-                Icon(TablerIcons.Search, contentDescription = "Search")
+                Icon(TablerIcons.Search, contentDescription = tr("Search"))
             }
             if (!showHome) {
                 FloatingActionButton(
@@ -176,7 +176,7 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
                         .navigationBarsPadding()
                         .padding(end = 20.dp, bottom = if (state.hasTrack) 172.dp else 96.dp)
                 ) {
-                    Icon(TablerIcons.Home, contentDescription = "Home")
+                    Icon(TablerIcons.Home, contentDescription = tr("Home"))
                 }
             }
         }

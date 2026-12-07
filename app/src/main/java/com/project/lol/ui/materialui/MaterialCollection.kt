@@ -79,7 +79,7 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
         val fresh = cached != null && data != null && (data!!.album || cached.ageMs() < MaterialStore.PLAYLIST_TTL)
         if (fresh) return@LaunchedEffect
         val answer = MaterialCalls.call("collection", JSONObject.quote(uri))
-        val parsed = try { parseCollection(answer) } catch (e: Exception) { null to (e.message ?: "Parse error") }
+        val parsed = try { parseCollection(answer) } catch (e: Exception) { null to (e.message ?: tr("Parse error")) }
         parsed.first?.let { data = it; MaterialStore.put(ctx, key, answer) }
         if (data == null) error = parsed.second
     }
@@ -114,20 +114,20 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
                             Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Button(modifier = Modifier.widthIn(min = 150.dp), onClick = { MaterialUi.runJs("playFromUri(${JSONObject.quote(uri)}, ${JSONObject.quote(uri)})") }) {
                                     Icon(TablerIcons.PlayerPlay, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Text("Play", modifier = Modifier.padding(start = 6.dp))
+                                    Text(tr("Play"), modifier = Modifier.padding(start = 6.dp))
                                 }
                                 Spacer(Modifier.weight(1f))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                 FilledTonalIconButton(onClick = {
-                                    note = "Downloading…"
+                                    note = tr("Downloading…")
                                     scope.launch {
                                         val parts = uri.split(":")
                                         val answer = MaterialCalls.call("downloadCollection", JSONObject.quote("/${parts[1]}/${parts[2]}"))
                                         val err = try { JSONObject(answer).optString("error", "") } catch (_: Exception) { "" }
-                                        note = if (err.isNotEmpty()) "Download failed: $err" else "Download started"
+                                        note = if (err.isNotEmpty()) tr("Download failed") + ": $err" else tr("Download started")
                                     }
                                 }) {
-                                    Icon(DownloadIcon, contentDescription = "Download", modifier = Modifier.size(18.dp))
+                                    Icon(DownloadIcon, contentDescription = tr("Download"), modifier = Modifier.size(18.dp))
                                 }
                                     ShareButton(uri)
                                     SaveButton(uri)
@@ -149,10 +149,10 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
                     }
                     if (loadingMore) item { ListSkeleton(rows = 3) }
                 }
-                error != null -> Text("Could not load: $error", color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Center).padding(24.dp))
+                error != null -> Text(tr("Could not load") + ": $error", color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Center).padding(24.dp))
                 else -> Box(Modifier.statusBarsPadding().padding(top = 40.dp)) { ListSkeleton(rows = 8, header = 220.dp) }
             }
-            IconButton(onClick = onBack, modifier = Modifier.statusBarsPadding()) { Icon(TablerIcons.ArrowLeft, contentDescription = "Back") }
+            IconButton(onClick = onBack, modifier = Modifier.statusBarsPadding()) { Icon(TablerIcons.ArrowLeft, contentDescription = tr("Back")) }
         }
     }
 }
@@ -166,7 +166,9 @@ fun SaveButton(uri: String) {
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     LaunchedEffect(uri) {
         // The heart already shows the best instant answer; Spotify's answer settles it unless the user tapped meanwhile.
+        if (LibrarySync.answered(uri) && LibrarySync.chosen(uri) == null) { saved = LibrarySync.known(uri); return@LaunchedEffect }
         val answer = try { JSONObject(MaterialCalls.call("saved", JSONObject.quote(uri))).optBoolean("saved") } catch (_: Exception) { false }
+        LibrarySync.remember(uri, answer)
         saved = LibrarySync.chosen(uri) ?: answer
     }
     val on = saved == true
@@ -178,7 +180,7 @@ fun SaveButton(uri: String) {
         scope.launch {
             val arg = JSONObject().put("uri", uri).put("on", next).toString()
             val err = try { JSONObject(MaterialCalls.call("setSaved", arg)).optString("error", "") } catch (e: Exception) { e.message ?: "failed" }
-            if (err.isEmpty()) LibrarySync.bump()
+            if (err.isEmpty()) { LibrarySync.remember(uri, next); LibrarySync.bump() }
             if (err.isNotEmpty()) {
                 saved = !next
                 LibrarySync.choose(uri, !next)
@@ -188,7 +190,7 @@ fun SaveButton(uri: String) {
     }) {
         Icon(
             if (on) HeartFilledIcon else HeartOutlineIcon,
-            contentDescription = if (on) "Remove from library" else "Save to library",
+            contentDescription = if (on) tr("Remove from library") else tr("Save to library"),
             tint = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
         )
     }

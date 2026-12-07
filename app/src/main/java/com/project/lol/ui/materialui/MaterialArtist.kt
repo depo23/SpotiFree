@@ -111,7 +111,7 @@ fun MaterialArtistScreen(uri: String, onBack: () -> Unit, onOpenWeb: (String) ->
         cached?.let { e -> data = try { parseArtist(e.json).first } catch (_: Exception) { null } }
         if (data != null && cached!!.ageMs() < MaterialStore.ARTIST_TTL) return@LaunchedEffect
         val answer = MaterialCalls.call("artist", JSONObject.quote(uri))
-        val parsed = try { parseArtist(answer) } catch (e: Exception) { null to (e.message ?: "Parse error") }
+        val parsed = try { parseArtist(answer) } catch (e: Exception) { null to (e.message ?: tr("Parse error")) }
         parsed.first?.let { data = it; MaterialStore.put(ctx, "artist3:$uri", answer) }
         if (data == null) error = parsed.second
     }
@@ -151,7 +151,7 @@ fun MaterialArtistScreen(uri: String, onBack: () -> Unit, onOpenWeb: (String) ->
                             Button(modifier = Modifier.widthIn(min = 150.dp), onClick = { MaterialUi.runJs("playFromUri(${JSONObject.quote(uri)}, ${JSONObject.quote(uri)}, ${topUris(d)})") }) {
                                 Icon(TablerIcons.PlayerPlay, contentDescription = null, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Play")
+                                Text(tr("Play"))
                             }
                             Spacer(Modifier.weight(1f))
                             ShareButton(uri)
@@ -159,7 +159,7 @@ fun MaterialArtistScreen(uri: String, onBack: () -> Unit, onOpenWeb: (String) ->
                         }
                     }
                     if (d.tracks.isNotEmpty()) {
-                        item { SectionTitle("Popular") }
+                        item { SectionTitle(tr("Popular")) }
                         itemsIndexed(d.tracks) { index, t ->
                             val big = 24.dp
                             val small = 6.dp
@@ -185,13 +185,13 @@ fun MaterialArtistScreen(uri: String, onBack: () -> Unit, onOpenWeb: (String) ->
                                     Spacer(Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(t.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(t.album, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(
+                                            listOfNotNull(if (t.plays.isNotEmpty()) compactCount(t.plays) else null, t.album.ifEmpty { null }).joinToString(" · "),
+                                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis
+                                        )
                                     }
                                     Spacer(Modifier.width(8.dp))
                                     Column(horizontalAlignment = Alignment.End) {
-                                        if (t.plays.isNotEmpty()) {
-                                            Text(compactCount(t.plays), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                                        }
                                         Text(fmtDuration(t.durationMs), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     SaveButton(t.uri)
@@ -200,7 +200,7 @@ fun MaterialArtistScreen(uri: String, onBack: () -> Unit, onOpenWeb: (String) ->
                         }
                     }
                     if (d.albums.isNotEmpty()) {
-                        item { SectionTitle("Discography") }
+                        item { SectionTitle(tr("Discography")) }
                         item {
                             LazyRow(contentPadding = PaddingValues(horizontal = 20.dp)) {
                                 items(d.albums) { al ->
@@ -219,7 +219,7 @@ fun MaterialArtistScreen(uri: String, onBack: () -> Unit, onOpenWeb: (String) ->
                         }
                     }
                     if (d.playlists.isNotEmpty()) {
-                        item { SectionTitle("Playlists") }
+                        item { SectionTitle(tr("Playlists")) }
                         item {
                             LazyRow(contentPadding = PaddingValues(horizontal = 20.dp)) {
                                 items(d.playlists) { pl ->
@@ -232,7 +232,7 @@ fun MaterialArtistScreen(uri: String, onBack: () -> Unit, onOpenWeb: (String) ->
                         }
                     }
                     if (d.bio.isNotEmpty() || d.gallery.isNotEmpty()) {
-                        item { SectionTitle("About") }
+                        item { SectionTitle(tr("About")) }
                         if (d.gallery.isNotEmpty()) item {
                             LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), modifier = Modifier.padding(bottom = 12.dp)) {
                                 items(d.gallery) { img -> RemoteImage(img, Modifier.padding(end = 10.dp).size(260.dp), MaterialTheme.shapes.large) }
@@ -258,13 +258,13 @@ fun MaterialArtistScreen(uri: String, onBack: () -> Unit, onOpenWeb: (String) ->
                 }
             } else {
                 Text(
-                    error?.let { "Could not load the artist: $it" } ?: "Loading…",
+                    error?.let { tr("Could not load") + ": $it" } ?: tr("Loading…"),
                     modifier = Modifier.align(Alignment.Center).padding(24.dp),
                     color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             IconButton(onClick = onBack, modifier = Modifier.statusBarsPadding().padding(8.dp)) {
-                Icon(TablerIcons.ArrowLeft, contentDescription = "Back")
+                Icon(TablerIcons.ArrowLeft, contentDescription = tr("Back"))
             }
         }
     }
@@ -307,7 +307,7 @@ private fun FollowButton(uri: String) {
     ) {
         Icon(if (on) TablerIcons.UserCheck else TablerIcons.UserPlus, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
-        Text(if (on) "Following" else "Follow")
+        Text(if (on) tr("Following") else tr("Follow"))
     }
 }
 

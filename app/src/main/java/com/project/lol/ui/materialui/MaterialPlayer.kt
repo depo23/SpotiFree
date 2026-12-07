@@ -121,7 +121,7 @@ fun MaterialMiniPlayer(state: MaterialPlayerState, onOpen: () -> Unit, modifier:
                 IconButton(onClick = { MaterialUi.like() }) {
                     Icon(
                         if (state.fav) HeartFilledIcon else HeartOutlineIcon,
-                        contentDescription = "Like",
+                        contentDescription = tr("Like"),
                         tint = if (state.fav) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -150,7 +150,7 @@ private fun PlayButton(playing: Boolean, size: androidx.compose.ui.unit.Dp, onCl
     ) {
         Icon(
             if (playing) TablerIcons.PlayerPause else TablerIcons.PlayerPlay,
-            contentDescription = if (playing) "Pause" else "Play",
+            contentDescription = if (playing) tr("Pause") else tr("Play"),
             modifier = Modifier.size(size / 2)
         )
     }
@@ -331,9 +331,9 @@ private fun PlayerBody(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onClose) { Icon(TablerIcons.ChevronDown, contentDescription = "Close") }
+            IconButton(onClick = onClose) { Icon(TablerIcons.ChevronDown, contentDescription = tr("Close")) }
             Spacer(Modifier.weight(1f))
-            Text("Now playing", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("Now playing"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.weight(1f))
             Spacer(Modifier.size(48.dp))
         }
@@ -371,7 +371,7 @@ private fun PlayerBody(
                 )
             }
             ShareCurrentTrack()
-            ToggleIcon(if (state.fav) HeartFilledIcon else HeartOutlineIcon, state.fav, "Like") { MaterialUi.like() }
+            ToggleIcon(if (state.fav) HeartFilledIcon else HeartOutlineIcon, state.fav, tr("Like")) { MaterialUi.like() }
         }
 
         Spacer(Modifier.height(12.dp))
@@ -396,18 +396,18 @@ private fun PlayerBody(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ToggleIcon(ShuffleIcon, state.shuffle, "Shuffle") { MaterialUi.shuffle() }
+            ToggleIcon(ShuffleIcon, state.shuffle, tr("Shuffle")) { MaterialUi.shuffle() }
             IconButton(onClick = { MaterialUi.previous() }, modifier = Modifier.size(56.dp)) {
-                Icon(TablerIcons.PlayerSkipBack, contentDescription = "Previous", modifier = Modifier.size(32.dp))
+                Icon(TablerIcons.PlayerSkipBack, contentDescription = tr("Previous"), modifier = Modifier.size(32.dp))
             }
             PlayButton(state.playing, 84.dp) { MaterialUi.togglePlay() }
             IconButton(onClick = { MaterialUi.next() }, modifier = Modifier.size(56.dp)) {
-                Icon(TablerIcons.PlayerSkipForward, contentDescription = "Next", modifier = Modifier.size(32.dp))
+                Icon(TablerIcons.PlayerSkipForward, contentDescription = tr("Next"), modifier = Modifier.size(32.dp))
             }
             ToggleIcon(
                 if (state.repeat == "mixed") TablerIcons.RepeatOnce else TablerIcons.Repeat,
                 state.repeat != "false",
-                "Repeat"
+                tr("Repeat")
             ) { MaterialUi.repeat() }
         }
 
@@ -419,10 +419,10 @@ private fun PlayerBody(
             val timerLabel = when {
                 !timer.active -> ""
                 timer.mode == SleepTimerMode.COUNTDOWN -> formatTime(timer.remainingMs)
-                else -> "End of song"
+                else -> tr("End of song")
             }
             val timerContent: @Composable () -> Unit = {
-                Icon(TablerIcons.Clock, contentDescription = "Sleep timer", modifier = Modifier.size(22.dp))
+                Icon(TablerIcons.Clock, contentDescription = tr("Sleep timer"), modifier = Modifier.size(22.dp))
                 if (timerLabel.isNotEmpty()) {
                     Spacer(Modifier.width(8.dp))
                     Text(timerLabel, maxLines = 1)
@@ -441,7 +441,7 @@ private fun PlayerBody(
                 ) { DownloadIconFor(dl) }
             }
             FilledTonalButton(onClick = onQueue, modifier = Modifier.weight(1f).height(52.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
-                Icon(QueueIcon, contentDescription = "Queue", modifier = Modifier.size(22.dp))
+                Icon(QueueIcon, contentDescription = tr("Queue"), modifier = Modifier.size(22.dp))
             }
         }
     }
@@ -470,7 +470,7 @@ internal object QueueCache {
                 null
             }
         } catch (e: Exception) {
-            e.message ?: "Parse error"
+            e.message ?: tr("Parse error")
         }
     }
 }
@@ -493,15 +493,15 @@ private fun QueueSheet(state: MaterialPlayerState, onDismiss: () -> Unit) {
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Text(
-            "Queue",
+            tr("Queue"),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
         )
         when {
-            loading -> Text("Loading…", modifier = Modifier.padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            error != null -> Text("Could not read the queue: $error", modifier = Modifier.padding(24.dp), color = MaterialTheme.colorScheme.error)
-            items.size <= 1 -> Text("Nothing is queued after this track", modifier = Modifier.padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            loading -> Text(tr("Loading…"), modifier = Modifier.padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            error != null -> Text(tr("Could not load") + ": $error", modifier = Modifier.padding(24.dp), color = MaterialTheme.colorScheme.error)
+            items.size <= 1 -> Text(tr("Nothing is queued after this track"), modifier = Modifier.padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             else -> LazyColumn(modifier = Modifier.fillMaxWidth().height(480.dp)) {
                 items(items.size) { idx ->
                     val q = items[idx]

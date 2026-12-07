@@ -67,13 +67,13 @@ data class SearchHit(
     val type: String
 )
 
-private val FILTERS = listOf("all" to "All", "artist" to "Artists", "track" to "Songs", "album" to "Albums", "playlist" to "Playlists")
+private val FILTERS = listOf("all" to tr("All"), "artist" to tr("Artists"), "track" to tr("Songs"), "album" to tr("Albums"), "playlist" to tr("Playlists"))
 
 private fun parseHits(json: String): Pair<List<SearchHit>, String?> {
     val text = json.trim()
     if (text.startsWith("{")) {
         val err = JSONObject(text).optString("error", "")
-        return emptyList<SearchHit>() to err.ifEmpty { "Unexpected answer" }
+        return emptyList<SearchHit>() to err.ifEmpty { tr("Unexpected answer") }
     }
     val arr = JSONArray(text)
     val hits = ArrayList<SearchHit>()
@@ -129,7 +129,7 @@ fun MaterialSearchScreen(
         loading = true
         delay(350)
         val answer = MaterialCalls.call("search", JSONObject.quote(query.trim()))
-        val parsed = try { parseHits(answer) } catch (e: Exception) { emptyList<SearchHit>() to (e.message ?: "Parse error") }
+        val parsed = try { parseHits(answer) } catch (e: Exception) { emptyList<SearchHit>() to (e.message ?: tr("Parse error")) }
         hits = parsed.first
         error = parsed.second
         loading = false
@@ -158,7 +158,7 @@ fun MaterialSearchScreen(
                 modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onClose) { Icon(TablerIcons.ChevronDown, contentDescription = "Close") }
+                IconButton(onClick = onClose) { Icon(TablerIcons.ChevronDown, contentDescription = tr("Close")) }
                 TextField(
                     value = query,
                     onValueChange = { query = it },
@@ -166,11 +166,11 @@ fun MaterialSearchScreen(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { saveQuery(query) }),
-                    placeholder = { Text("Search Spotify") },
+                    placeholder = { Text(tr("Search Spotify")) },
                     leadingIcon = { Icon(TablerIcons.Search, contentDescription = null) },
                     trailingIcon = {
                         if (query.isNotEmpty()) {
-                            IconButton(onClick = { query = "" }) { Icon(TablerIcons.X, contentDescription = "Clear") }
+                            IconButton(onClick = { query = "" }) { Icon(TablerIcons.X, contentDescription = tr("Clear")) }
                         }
                     },
                     shape = CircleShape,
@@ -206,8 +206,8 @@ fun MaterialSearchScreen(
                     query.trim().length < 2 && history.isNotEmpty() -> LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
                         item {
                             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text("Recent searches", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                TextButton(onClick = { history = SearchHistory.clear(ctx) }) { Text("Clear all") }
+                                Text(tr("Recent searches"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                TextButton(onClick = { history = SearchHistory.clear(ctx) }) { Text(tr("Clear all")) }
                             }
                         }
                         items(history, key = { it }) { h ->
@@ -227,10 +227,10 @@ fun MaterialSearchScreen(
                     ) {
                         Icon(TablerIcons.Search, contentDescription = null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.size(12.dp))
-                        Text("Find songs, artists, albums and playlists", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(tr("Find songs, artists, albums and playlists"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     visible.isEmpty() && !loading -> Text(
-                        "Nothing found",
+                        tr("Nothing found"),
                         modifier = Modifier.align(Alignment.Center),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -243,14 +243,14 @@ fun MaterialSearchScreen(
                                 TopResult(top) { open(top) }
                             }
                         }
-                        val labels = mapOf("artist" to "Artists", "track" to "Songs", "album" to "Albums", "playlist" to "Playlists")
+                        val labels = mapOf("artist" to tr("Artists"), "track" to tr("Songs"), "album" to tr("Albums"), "playlist" to tr("Playlists"))
                         val groups = rest.groupBy { it.type }
                         val ordered = (labels.keys + groups.keys).distinct()
                         ordered.forEach { type ->
                             val list = groups[type] ?: return@forEach
                             item(key = "h_$type") {
                                 Text(
-                                    labels[type] ?: "More",
+                                    labels[type] ?: tr("More"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(start = 8.dp, top = 18.dp, bottom = 6.dp)
@@ -283,7 +283,7 @@ private fun TopResult(hit: SearchHit, onClick: () -> Unit) {
             Spacer(Modifier.width(18.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "Top result",
+                    tr("Top result"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
                 )

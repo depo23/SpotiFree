@@ -52,7 +52,15 @@ object LibrarySync {
     fun choose(uri: String, on: Boolean) { overrides[uri] = on to System.currentTimeMillis() }
     fun chosen(uri: String): Boolean? = overrides[uri]?.takeIf { System.currentTimeMillis() - it.second < 600_000 }?.first
     /** Best instant answer for a heart: the user's own tap, else the library already loaded. */
-    fun known(uri: String): Boolean? = chosen(uri) ?: cachedLibrary?.let { l -> l.any { it.uri == uri } }
+    fun known(uri: String): Boolean? = chosen(uri) ?: answers[uri]?.takeIf { System.currentTimeMillis() - it.second < 300_000 }?.first ?: libraryUris?.contains(uri)
+
+    // Spotify's last answer per item (5 minutes), so scrolling a long list asks once per row.
+    private val answers = java.util.concurrent.ConcurrentHashMap<String, Pair<Boolean, Long>>()
+    fun remember(uri: String, on: Boolean) { answers[uri] = on to System.currentTimeMillis() }
+    fun answered(uri: String): Boolean = answers[uri]?.let { System.currentTimeMillis() - it.second < 300_000 } == true
+
+    // Library membership as a set: one lookup per heart instead of a scan of the whole library.
+    internal var libraryUris: Set<String>? = null
 }
 
 // Survives leaving the tab; refreshed each time the tab opens.
@@ -61,21 +69,21 @@ private var cachedLibrary: List<LibraryItem>? = null
 private fun parseLibrary(json: String): Pair<List<LibraryItem>?, String?> {
     val o = JSONObject(json)
     if (o.has("error")) return null to o.optString("error")
-    val arr = o.optJSONArray("items") ?: return null to "No items"
+    val arr = o.optJSONArray("items") ?: return null to tr("No items")
     return (0 until arr.length()).map { i ->
         val it = arr.getJSONObject(i)
         LibraryItem(it.optString("uri"), it.optString("name"), it.optString("image"), it.optString("subtitle"), it.optString("kind"))
     } to null
 }
 
-private val FILTERS = listOf("playlist" to "Playlists", "artist" to "Artists", "album" to "Albums", "podcast" to "Podcasts")
+private val FILTERS = listOf("playlist" to tr("Playlists"), "artist" to tr("Artists"), "album" to tr("Albums"), "podcast" to tr("Podcasts"))
 
 private fun kindLabel(kind: String) = when (kind) {
-    "playlist" -> "Playlist"
-    "artist" -> "Artist"
-    "album" -> "Album"
-    "podcast" -> "Podcast"
-    "prerelease" -> "Pre-saved"
+    "playlist" -> tr("Playlist")
+    "artist" -> tr("Artist")
+    "album" -> tr("Album")
+    "podcast" -> tr("Podcast")
+    "prerelease" -> tr("Pre-saved")
     else -> ""
 }
 
@@ -97,21 +105,21 @@ fun MaterialLibraryScreen(onOpen: (LibraryItem) -> Unit, onHome: () -> Unit) {
         if (items == null) MaterialStore.get(ctx, "library")?.let { e -> items = try { parseLibrary(e.json).first } catch (_: Exception) { null } }
         error = null
         val answer = MaterialCalls.call("library", JSONObject.quote(""))
-        val parsed = try { parseLibrary(answer) } catch (e: Exception) { null to (e.message ?: "Parse error") }
-        parsed.first?.let { items = it; cachedLibrary = it; MaterialStore.put(ctx, "library", answer) }
+        val parsed = try { parseLibrary(answer) } catch (e: Exception) { null to (e.message ?: tr("Parse error")) }
+        parsed.first?.let { items = it; cachedLibrary = it; LibrarySync.libraryUris = it.mapTo(HashSet()) { x -> x.uri }; MaterialStore.put(ctx, "library", answer) }
         error = if (items != null && parsed.first == null) null else parsed.second
     }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Your Library", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                IconButton(onClick = onHome) { Icon(TablerIcons.Home, contentDescription = "Home") }
+                Text(tr("Your Library"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                IconButton(onClick = onHome) { Icon(TablerIcons.Home, contentDescription = tr("Home")) }
             }
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Search in Your Library") },
+                placeholder = { Text(tr("Search in Your Library")) },
                 leadingIcon = { Icon(TablerIcons.Search, contentDescription = null) },
                 singleLine = true,
                 shape = RoundedCornerShape(28.dp),
@@ -139,12 +147,12 @@ fun MaterialLibraryScreen(onOpen: (LibraryItem) -> Unit, onHome: () -> Unit) {
                                 onClick = { onOpen(item) }
                             )
                         }
-                        if (shown.isEmpty()) item { Text("Nothing here", modifier = Modifier.padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        if (shown.isEmpty()) item { Text(tr("Nothing here"), modifier = Modifier.padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                 }
                 error != null -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Could not load your library: $error", color = MaterialTheme.colorScheme.error)
-                    Text("Tap to retry", color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp).clickable { reload++ })
+                    Text(tr("Could not load") + ": $error", color = MaterialTheme.colorScheme.error)
+                    Text(tr("Tap to retry"), color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp).clickable { reload++ })
                 }
                 else -> Box(Modifier.padding(top = 8.dp)) { ListSkeleton(rows = 10) }
             }
