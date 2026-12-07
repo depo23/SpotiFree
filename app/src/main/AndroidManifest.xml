@@ -16,6 +16,14 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 
+        <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
     <application
         android:name=".SpotiFreeApp"
         android:allowBackup="false"
@@ -76,6 +84,18 @@
                 <data
                     android:scheme="https"
                     android:host="spotify.link" />
+                <data
+                    android:scheme="https"
+                    android:host="spotify.app.link" />
+                <data
+                    android:scheme="https"
+                    android:host="link.tospotify.com" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="spotify" />
             </intent-filter>
         </activity>
 

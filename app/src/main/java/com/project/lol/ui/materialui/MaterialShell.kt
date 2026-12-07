@@ -74,6 +74,19 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
         MaterialUi.runJs("window.splOpenUserMenu&&window.splOpenUserMenu()")
     }
 
+    // A Spotify link opened from outside: native screen when there is one, else the web player.
+    val link by MaterialLinks.pending.collectAsState()
+    LaunchedEffect(link) {
+        val l = link ?: return@LaunchedEffect
+        MaterialLinks.pending.value = null
+        stack.clear()
+        when (l.kind) {
+            "artist" -> screen = MaterialScreen.Artist(l.uri)
+            "album", "playlist" -> screen = MaterialScreen.Collection(l.uri)
+            else -> { showHome = false; screen = MaterialScreen.None }
+        }
+    }
+
     val pager = rememberPagerState(pageCount = { 2 })
     val pagerScope = rememberCoroutineScope()
 

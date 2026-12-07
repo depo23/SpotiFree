@@ -107,7 +107,10 @@ import com.project.lol.util.Logger
 import com.project.lol.util.UpdateChecker
 import com.project.lol.util.UpdateEvent
 import com.project.lol.util.UpdateInstaller
+import com.project.lol.ui.components.LinkHandlerCheck
+import com.project.lol.ui.components.LinkHandlerDialog
 import com.project.lol.ui.components.UpdateDialog
+import com.project.lol.ui.materialui.MaterialLinks
 import java.io.File
 import com.project.lol.webview.WebViewHost
 import com.project.lol.webview.helpers.DevLogPrelude
@@ -187,6 +190,7 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
     private val blockServiceWorkerState = mutableStateOf(true)
     private val webViewError = mutableStateOf<Pair<Int, String>?>(null)
     private var pendingLink: String? = null
+    private val linkPromptOpen = mutableStateOf(false)
     private var pendingMediaSearch: String? = null
 
     private fun isPlayerUrl(url: String?): Boolean =
@@ -217,6 +221,11 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
         super.onCreate(savedInstanceState)
 
         prefs = getSharedPreferences("spotifree_prefs", MODE_PRIVATE)
+        // New installs start with the Material UI; updates keep the user's choice.
+        if (!prefs.contains("MaterialUi")) {
+            val info = packageManager.getPackageInfo(packageName, 0)
+            if (info.firstInstallTime == info.lastUpdateTime) prefs.edit().putBoolean("MaterialUi", true).apply()
+        }
 
         contentResolver.registerContentObserver(Settings.System.CONTENT_URI, true, volumeObserver)
 
@@ -241,7 +250,8 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
         applyKeepScreenOn()
 
         captureMediaSearch(intent)
-        pendingLink = extractSpotifyLink(intent)
+        extractSpotifyLink(intent)?.let { routeLink(it) }
+        if (pendingLink == null && LinkHandlerCheck.shouldPrompt(this, prefs)) linkPromptOpen.value = true
 
         Logger.s(
             TAG,
@@ -317,6 +327,18 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
                         onAllowInstalls = { startActivity(UpdateInstaller.allowInstallsIntent(this@MainActivity)) },
                         onLater = { dismissUpdate(snooze = true) },
                         onDismiss = { dismissUpdate(snooze = false) }
+                    )
+                }
+
+                if (linkPromptOpen.value) {
+                    LinkHandlerDialog(
+                        onOpenSettings = {
+                            linkPromptOpen.value = false
+                            LinkHandlerCheck.snooze(prefs)
+                            startActivity(LinkHandlerCheck.settingsIntent(this@MainActivity))
+                        },
+                        onLater = { linkPromptOpen.value = false; LinkHandlerCheck.snooze(prefs) },
+                        onNever = { linkPromptOpen.value = false; LinkHandlerCheck.never(prefs) }
                     )
                 }
 
@@ -655,9 +677,40 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
 
     private fun extractSpotifyLink(intent: Intent?): String? {
         val uri = intent?.data ?: return null
-        val host = uri.host ?: return null
-        val accepted = host == "spotify.link" || host.endsWith("spotify.com")
-        return if (accepted) uri.toString() else null
+        if (uri.scheme == "spotify") return MaterialLinks.canonical(uri.toString())
+        if (!MaterialLinks.isSpotifyHost(uri.host)) return null
+        return MaterialLinks.canonical(uri.toString())
+    }
+
+    /** Sends a Spotify link to the Material UI or the web player; short links are resolved first. */
+    private fun routeLink(link: String) {
+        val host = Uri.parse(link).host
+        if (MaterialLinks.isShortHost(host)) {
+            Thread {
+                val final = try {
+                    val c = java.net.URL(link).openConnection() as java.net.HttpURLConnection
+                    c.connectTimeout = 8000; c.readTimeout = 8000; c.instanceFollowRedirects = true
+                    c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14)")
+                    c.responseCode
+                    val u = c.url.toString()
+                    c.disconnect()
+                    u
+                } catch (e: Exception) { link }
+                runOnUiThread {
+                    val fixed = MaterialLinks.canonical(final)
+                    if (MaterialLinks.isShortHost(Uri.parse(fixed).host)) {
+                        webView?.loadUrl(fixed) ?: run { pendingLink = fixed }
+                    } else routeLink(fixed)
+                }
+            }.start()
+            return
+        }
+        if (prefs.getBoolean("MaterialUi", false)) {
+            val open = MaterialLinks.parse(link)
+            MaterialLinks.pending.value = open
+            if (MaterialLinks.isNative(open)) return
+        }
+        if (webView != null) navigateSpotifyLink(link) else pendingLink = link
     }
 
     private fun checkForUpdates(manual: Boolean) {
@@ -1365,12 +1418,7 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
             }
             return
         }
-        val wv = webView
-        if (wv != null) {
-            navigateSpotifyLink(link)
-        } else {
-            pendingLink = link
-            }
+        routeLink(link)
     }
 
     private fun navigateSpotifyLink(link: String) {
