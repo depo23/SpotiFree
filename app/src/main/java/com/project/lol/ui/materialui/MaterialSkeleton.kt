@@ -127,6 +127,6 @@ fun MediaRow(
                 modifier = if (onSubtitleClick != null) Modifier.clickable(onClick = onSubtitleClick) else Modifier)
         }
         if (trailing != null) Text(trailing, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp))
-        if (shareUri != null) ShareButton(shareUri)
+        if (shareUri != null) SaveButton(shareUri)
     }
 }

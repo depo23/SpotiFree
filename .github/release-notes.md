@@ -1,4 +1,5 @@
-## SpotiFree v2.8.1
+## SpotiFree v2.8.2
 
-- New native track page in Material UI: cover, title, artists and album (both tappable), Play, like and share. Track links and saved tracks in Library open it.
-- Play, download, like and share buttons on album, playlist and artist pages are now spread evenly across the full width.
+- Header buttons: Play is wider; download, share and like are grouped on the right (like on the far right).
+- Track rows in albums, playlists, artist pages, search and Library show the like heart instead of share.
+- Artist play counts are back (read from the web player's copy when Spotify's direct answer has none).

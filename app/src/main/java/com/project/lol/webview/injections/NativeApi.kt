@@ -57,6 +57,18 @@ object NativeApi {
                     u = window.__splArtistOv[id];
                 }
                 if (!u) throw new Error('the web page did not load the artist');
+                // The direct query can come back without play counts; the web page's own copy has them.
+                var hasPlays = function(x){ return (((x.discography || {}).topTracks || {}).items || []).some(function(i){ return (i.track || i).playcount; }); };
+                window.__splNoPlays = window.__splNoPlays || {};
+                if (!hasPlays(u) && !window.__splNoPlays[id]) {
+                    window.__splNoPlays[id] = 1;
+                    var direct = u;
+                    delete window.__splArtistOv[id];
+                    window.splNativeNav('/artist/' + id);
+                    for (var w = 0; w < 40 && !window.__splArtistOv[id]; w++) await sleep(300);
+                    u = window.__splArtistOv[id] || direct;
+                    window.__splArtistOv[id] = u;
+                }
                 var d = u.discography || {};
                 var top = ((d.topTracks && d.topTracks.items) || []).map(function(x){
                     var t = x.track || x;
@@ -64,7 +76,7 @@ object NativeApi {
                     return {
                         uri: t.uri, name: t.name, album: al.name || '', image: src(al.coverArt),
                         duration: (t.duration && t.duration.totalMilliseconds) || 0,
-                        plays: String(t.playcount || '')
+                        plays: String(t.playcount || (window.__splPlays || {})[String(t.uri).split(':').pop()] || '')
                     };
                 }).filter(function(t){ return t.uri; });
                 var rel = [];

@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -110,10 +112,12 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
                                     modifier = Modifier.padding(top = 4.dp).then(if (d.artistUri.isNotEmpty()) Modifier.clickable { onOpenArtist(d.artistUri) } else Modifier))
                             }
                             Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Button(onClick = { MaterialUi.runJs("playFromUri(${JSONObject.quote(uri)}, ${JSONObject.quote(uri)})") }) {
+                                Button(modifier = Modifier.widthIn(min = 150.dp), onClick = { MaterialUi.runJs("playFromUri(${JSONObject.quote(uri)}, ${JSONObject.quote(uri)})") }) {
                                     Icon(TablerIcons.PlayerPlay, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Text("Play", modifier = Modifier.padding(start = 6.dp))
                                 }
+                                Spacer(Modifier.weight(1f))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
                                 FilledTonalIconButton(onClick = {
                                     note = "Downloading…"
                                     scope.launch {
@@ -125,8 +129,9 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
                                 }) {
                                     Icon(DownloadIcon, contentDescription = "Download", modifier = Modifier.size(18.dp))
                                 }
-                                SaveButton(uri)
-                                ShareButton(uri)
+                                    ShareButton(uri)
+                                    SaveButton(uri)
+                                }
                             }
                             note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         }

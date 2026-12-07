@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -91,15 +92,17 @@ fun MaterialTrackScreen(uri: String, onBack: () -> Unit, onOpenArtist: (String) 
                         )
                     }
                     Row(Modifier.fillMaxWidth().padding(top = 20.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Button(onClick = {
+                        Button(modifier = Modifier.widthIn(min = 150.dp), onClick = {
                             val ctx = if (d.albumUri.isNotEmpty()) d.albumUri else uri
                             MaterialUi.runJs("playFromUri(${JSONObject.quote(uri)}, ${JSONObject.quote(ctx)})")
                         }) {
                             Icon(TablerIcons.PlayerPlay, contentDescription = null, modifier = Modifier.size(18.dp))
                             Text("Play", modifier = Modifier.padding(start = 6.dp))
                         }
-                        SaveButton(uri)
-                        ShareButton(uri)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            ShareButton(uri)
+                            SaveButton(uri)
+                        }
                     }
                 }
                 error != null -> Text("Could not load: $error", color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Center).padding(24.dp))
