@@ -44,7 +44,7 @@ import org.json.JSONObject
 import java.util.Locale
 
 private data class TrackArtist(val name: String, val uri: String)
-internal data class TrackData(
+private data class TrackData(
     val name: String, val image: String, val album: String, val albumUri: String, val year: String,
     val artists: List<TrackArtist>, val durationMs: Long, val plays: String
 )
