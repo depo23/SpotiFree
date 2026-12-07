@@ -37,6 +37,7 @@ private sealed interface MaterialScreen {
     data class Search(val query: String = "") : MaterialScreen
     data class Artist(val uri: String) : MaterialScreen
     data class Collection(val uri: String) : MaterialScreen
+    data class Track(val uri: String) : MaterialScreen
 }
 
 /** Native player, search and artist page drawn over the web page (beta). */
@@ -83,6 +84,7 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
         when (l.kind) {
             "artist" -> screen = MaterialScreen.Artist(l.uri)
             "album", "playlist" -> screen = MaterialScreen.Collection(l.uri)
+            "track" -> screen = MaterialScreen.Track(l.uri)
             else -> { showHome = false; screen = MaterialScreen.None }
         }
     }
@@ -135,6 +137,7 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
                             when (item.kind) {
                                 "artist" -> open(MaterialScreen.Artist(item.uri))
                                 "album", "playlist" -> open(MaterialScreen.Collection(item.uri))
+                                "track" -> open(MaterialScreen.Track(item.uri))
                                 "prerelease" -> {}
                                 else -> openWeb("/" + item.uri.split(":").drop(1).take(2).joinToString("/"))
                             }
@@ -206,6 +209,12 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
                 onOpenCollection = { open(MaterialScreen.Collection(it)) }
             )
             is MaterialScreen.Collection -> MaterialCollectionScreen(uri = s.uri, onBack = { back() }, onOpenArtist = { open(MaterialScreen.Artist(it)) })
+            is MaterialScreen.Track -> MaterialTrackScreen(
+                uri = s.uri,
+                onBack = { back() },
+                onOpenArtist = { open(MaterialScreen.Artist(it)) },
+                onOpenCollection = { open(MaterialScreen.Collection(it)) }
+            )
             else -> {}
         }
         // Pages opened from home, library or search keep the mini player on top, like Spotify.
@@ -214,7 +223,7 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
         if (showHome && !showVideo && screen != MaterialScreen.Player) {
             ProfileCircle(onClick = { openProfile() }, modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 20.dp))
         }
-        if (!showVideo && state.hasTrack && (page is MaterialScreen.Artist || page is MaterialScreen.Collection)) {
+        if (!showVideo && state.hasTrack && (page is MaterialScreen.Artist || page is MaterialScreen.Collection || page is MaterialScreen.Track)) {
             MaterialMiniPlayer(
                 state = state,
                 onOpen = { if (state.video) enterVideo() else open(MaterialScreen.Player) },

@@ -102,14 +102,14 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
             when {
                 d != null -> LazyColumn(state = list, contentPadding = PaddingValues(bottom = 180.dp), modifier = Modifier.statusBarsPadding()) {
                     item {
-                        Column(Modifier.fillMaxWidth().padding(top = 48.dp, start = 24.dp, end = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(Modifier.fillMaxWidth().padding(top = 48.dp, start = 20.dp, end = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             RemoteImage(d.image, Modifier.size(220.dp), MaterialTheme.shapes.large)
                             Text(d.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp))
                             if (d.subtitle.isNotEmpty()) {
                                 Text(d.subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(top = 4.dp).then(if (d.artistUri.isNotEmpty()) Modifier.clickable { onOpenArtist(d.artistUri) } else Modifier))
                             }
-                            Row(Modifier.padding(top = 16.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Button(onClick = { MaterialUi.runJs("playFromUri(${JSONObject.quote(uri)}, ${JSONObject.quote(uri)})") }) {
                                     Icon(TablerIcons.PlayerPlay, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Text("Play", modifier = Modifier.padding(start = 6.dp))
@@ -154,7 +154,7 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
 
 /** Heart toggle that adds the album or playlist to the library, like liking a track. */
 @Composable
-private fun SaveButton(uri: String) {
+fun SaveButton(uri: String) {
     var saved by remember(uri) { mutableStateOf(LibrarySync.known(uri)) }
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current

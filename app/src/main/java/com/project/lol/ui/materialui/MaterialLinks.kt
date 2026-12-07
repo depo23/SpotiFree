@@ -52,6 +52,6 @@ object MaterialLinks {
         return Open("", "", path)
     }
 
-    /** Kinds that have a native Material screen. */
-    fun isNative(o: Open) = o.kind == "album" || o.kind == "playlist" || o.kind == "artist"
+    /** Kinds that have a native Material screen (tracks are not saved to playlists, so heart works as like). */
+    fun isNative(o: Open) = o.kind == "track" || o.kind == "album" || o.kind == "playlist" || o.kind == "artist"
 }

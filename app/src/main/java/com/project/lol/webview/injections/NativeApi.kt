@@ -292,6 +292,25 @@ object NativeApi {
                     tracks: out, offset: start, total: total
                 };
             };
+            /* Track page: title, artists, album, cover. */
+            window.splNativeTrackInfo = async function(uri){
+                var td = await window.splGql('getTrack', { uri: uri });
+                var t = td.trackUnion || td.track || {};
+                var al = t.albumOfTrack || {};
+                var arts = [];
+                [t.firstArtist, t.otherArtists, t.artists].forEach(function(g){
+                    ((g && g.items) || []).forEach(function(a){
+                        var x = a.data || a;
+                        var n = (x.profile && x.profile.name) || x.name;
+                        if (x.uri && n && !arts.some(function(q){ return q.uri === x.uri; })) arts.push({ name: n, uri: x.uri });
+                    });
+                });
+                return {
+                    uri: uri, name: t.name || '', image: src(al.coverArt), album: al.name || '', albumUri: al.uri || '',
+                    year: (al.date && al.date.year) || (al.date && al.date.isoString && al.date.isoString.slice(0, 4)) || '',
+                    artists: arts, duration: ms(t.duration) || ms(t.trackDuration), plays: String(t.playcount || '')
+                };
+            };
             /* The user's library, every kind, with pre-saves. */
             window.splNativeLibrary = async function(){
                 await window.ensureAuthToken();
@@ -591,6 +610,7 @@ object NativeApi {
                 track: function(){ return { id: (typeof window.splPlayingTrackId === 'function' && window.splPlayingTrackId()) || window.splTrackId || window.__curTrackId || '' }; },
                 downloadCollection: function(path){ return window.splNativeDownloadCollection(path); },
                 collection: function(a){ return window.splNativeCollection(a); },
+                trackInfo: function(uri){ return window.splNativeTrackInfo(uri); },
                 library: function(){ return window.splNativeLibrary(); },
                 saved: function(uri){ return window.splNativeSaved(uri); },
                 setSaved: function(a){ return window.splNativeSetSaved(a); },
