@@ -306,7 +306,19 @@ object NativeApi {
             };
             /* Track page: title, artists, album, cover. */
             window.splNativeTrackInfo = async function(uri){
-                var td = await window.splGql('getTrack', { uri: uri });
+                var td;
+                try {
+                    td = await Promise.race([
+                        window.splGql('getTrack', { uri: uri }),
+                        sleep(8000).then(function(){ throw new Error('getTrack timed out'); })
+                    ]);
+                } catch(e) {
+                    // Fallback: the track metadata endpoint the downloader already uses.
+                    try { AndBridge.dbg('s', 'track page via metadata: ' + e.message); } catch(_){}
+                    var m = await trackInfo(String(uri).split(':').pop());
+                    return { uri: uri, name: m.name || '', image: m.image || '', album: '', albumUri: '', year: '',
+                        artists: m.artist ? [{ name: m.artist, uri: '' }] : [], duration: 0, plays: '' };
+                }
                 var t = td.trackUnion || td.track || {};
                 var al = t.albumOfTrack || {};
                 var arts = [];

@@ -75,9 +75,10 @@ fun MaterialTrackScreen(uri: String, onBack: () -> Unit, onOpenArtist: (String) 
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Box(Modifier.fillMaxSize()) {
-            val d = data
-            when {
-                d != null -> Column(
+            // The page and its Play button show at once; title, cover and album fill in when Spotify answers.
+            val d = data ?: TrackData(if (error != null) "" else tr("Loading…"), "", "", "", "", emptyList(), 0, "")
+            run {
+                Column(
                     Modifier.fillMaxWidth().statusBarsPadding().padding(top = 48.dp, start = 20.dp, end = 20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -91,7 +92,7 @@ fun MaterialTrackScreen(uri: String, onBack: () -> Unit, onOpenArtist: (String) 
                             Text(
                                 ar.name + if (i < d.artists.size - 1) "," else "",
                                 style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.clickable { onOpenArtist(ar.uri) }
+                                modifier = if (ar.uri.isNotEmpty()) Modifier.clickable { onOpenArtist(ar.uri) } else Modifier
                             )
                         }
                     }
@@ -112,14 +113,13 @@ fun MaterialTrackScreen(uri: String, onBack: () -> Unit, onOpenArtist: (String) 
                             Text(tr("Play"), modifier = Modifier.padding(start = 6.dp))
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            TrackDownloadButton(uri, d)
+                            if (data != null) TrackDownloadButton(uri, d)
                             ShareButton(uri)
                             SaveButton(uri)
                         }
                     }
+                    error?.let { Text(tr("Could not load") + ": $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 16.dp)) }
                 }
-                error != null -> Text(tr("Could not load") + ": $error", color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Center).padding(24.dp))
-                else -> Box(Modifier.statusBarsPadding().padding(top = 40.dp)) { ListSkeleton(rows = 2, header = 260.dp) }
             }
             IconButton(onClick = onBack, modifier = Modifier.statusBarsPadding()) { Icon(TablerIcons.ArrowLeft, contentDescription = tr("Back")) }
         }
