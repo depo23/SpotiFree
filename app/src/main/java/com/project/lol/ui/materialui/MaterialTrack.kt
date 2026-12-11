@@ -106,8 +106,12 @@ fun MaterialTrackScreen(uri: String, onBack: () -> Unit, onOpenArtist: (String) 
                     }
                     Row(Modifier.fillMaxWidth().padding(top = 20.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Button(modifier = Modifier.widthIn(min = 150.dp), onClick = {
-                            val ctx = if (d.albumUri.isNotEmpty()) d.albumUri else uri
-                            MaterialUi.runJs("playFromUri(${JSONObject.quote(uri)}, ${JSONObject.quote(ctx)})")
+                            // With the album known, play inside it; otherwise spell the track out as the whole context.
+                            val q = JSONObject.quote(uri)
+                            MaterialUi.runJs(
+                                if (d.albumUri.isNotEmpty()) "playFromUri($q, ${JSONObject.quote(d.albumUri)})"
+                                else "playFromUri($q, $q, [$q])"
+                            )
                         }) {
                             Icon(TablerIcons.PlayerPlay, contentDescription = null, modifier = Modifier.size(18.dp))
                             Text(tr("Play"), modifier = Modifier.padding(start = 6.dp))
