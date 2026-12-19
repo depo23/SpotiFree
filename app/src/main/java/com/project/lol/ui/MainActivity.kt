@@ -95,6 +95,8 @@ import com.project.lol.timer.SleepTimerManager
 import com.project.lol.ui.components.BatteryOptimizationDialog
 import com.project.lol.ui.components.SettingsDialog
 import com.project.lol.ui.materialui.MaterialShell
+import com.project.lol.ui.materialui.isTvDevice
+import com.project.lol.ui.materialui.tvFocusRing
 import com.project.lol.ui.components.SleepTimerDialog
 import com.project.lol.ui.theme.SpotifyTheme
 import com.project.lol.ui.theme.ThemeController
@@ -221,6 +223,8 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
         super.onCreate(savedInstanceState)
 
         prefs = getSharedPreferences("spotifree_prefs", MODE_PRIVATE)
+        // A TV is driven by the remote: only the Material UI works with it.
+        if (isTvDevice(this)) prefs.edit().putBoolean("MaterialUi", true).apply()
         // New installs start with the Material UI; updates keep the user's choice.
         if (!prefs.contains("MaterialUi")) {
             val info = packageManager.getPackageInfo(packageName, 0)
@@ -251,7 +255,7 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
 
         captureMediaSearch(intent)
         extractSpotifyLink(intent)?.let { routeLink(it) }
-        if (pendingLink == null && LinkHandlerCheck.shouldPrompt(this, prefs)) linkPromptOpen.value = true
+        if (!isTvDevice(this) && pendingLink == null && LinkHandlerCheck.shouldPrompt(this, prefs)) linkPromptOpen.value = true
 
         Logger.s(
             TAG,
@@ -400,6 +404,7 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
                     },
                 ) {
                     Scaffold(
+                        modifier = Modifier.tvFocusRing(),
                         topBar = {
                             if (!hideTopBar && !pipFilling && !videoFullscreen && !wideVideoFullscreen) {
                                 CenterAlignedTopAppBar(
@@ -1253,6 +1258,7 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
 
     private fun applyOrientation() {
         requestedOrientation = when {
+            isTvDevice(this) -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
             videoFullscreenState.value -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             landscapeModeState.value -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
             wideVideoState.value -> ActivityInfo.SCREEN_ORIENTATION_FULL_USER

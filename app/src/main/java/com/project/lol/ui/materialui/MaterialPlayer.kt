@@ -223,7 +223,19 @@ fun MaterialFullPlayer(state: MaterialPlayerState, onClose: () -> Unit, onArtist
                 enter = fadeIn(),
                 exit = fadeOut()
             ) {
-                PlayerBody(state, showCover = !hasCanvas, onClose = onClose, onArtist = onArtist, onQueue = { showQueue = true }, onSleepTimer = onSleepTimer)
+                if (isTv() && !hasCanvas) {
+                    // Wide screen: cover on the left, controls on the right.
+                    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f).padding(32.dp), contentAlignment = Alignment.Center) {
+                            RemoteImage(state.cover, Modifier.aspectRatio(1f, matchHeightConstraintsFirst = true), MaterialTheme.shapes.extraLarge)
+                        }
+                        Box(Modifier.weight(1f)) {
+                            PlayerBody(state, showCover = false, onClose = onClose, onArtist = onArtist, onQueue = { showQueue = true }, onSleepTimer = onSleepTimer)
+                        }
+                    }
+                } else {
+                    PlayerBody(state, showCover = !hasCanvas, onClose = onClose, onArtist = onArtist, onQueue = { showQueue = true }, onSleepTimer = onSleepTimer)
+                }
             }
         }
     }

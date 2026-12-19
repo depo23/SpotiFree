@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
@@ -98,14 +101,10 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
         }
     }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-        Box(Modifier.fillMaxSize()) {
-            val d = data
-            when {
-                d != null -> LazyColumn(state = list, contentPadding = PaddingValues(bottom = 180.dp), modifier = Modifier.statusBarsPadding()) {
-                    item {
+    val tv = isTv()
+    val header: @Composable (CollectionData) -> Unit = { d ->
                         Column(Modifier.fillMaxWidth().padding(top = 48.dp, start = 20.dp, end = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            RemoteImage(d.image, Modifier.size(220.dp), MaterialTheme.shapes.large)
+                            RemoteImage(d.image, Modifier.size(if (tv) 180.dp else 220.dp), MaterialTheme.shapes.large)
                             Text(d.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp))
                             if (d.subtitle.isNotEmpty()) {
                                 Text(d.subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis,
@@ -135,7 +134,16 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
                             }
                             note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         }
-                    }
+    }
+
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        Box(Modifier.fillMaxSize()) {
+            val d = data
+            when {
+                d != null -> Row(Modifier.fillMaxSize()) {
+                    if (tv) Column(Modifier.width(360.dp).statusBarsPadding().verticalScroll(rememberScrollState())) { header(d) }
+                    LazyColumn(state = list, contentPadding = PaddingValues(bottom = 180.dp), modifier = Modifier.weight(1f).statusBarsPadding()) {
+                    if (!tv) item { header(d) }
                     items(d.tracks) { t ->
                         MediaRow(
                             image = if (d.album) null else t.image,
@@ -148,6 +156,7 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
                         )
                     }
                     if (loadingMore) item { ListSkeleton(rows = 3) }
+                    }
                 }
                 error != null -> Text(tr("Could not load") + ": $error", color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Center).padding(24.dp))
                 else -> Box(Modifier.statusBarsPadding().padding(top = 40.dp)) { ListSkeleton(rows = 8, header = 220.dp) }

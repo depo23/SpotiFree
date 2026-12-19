@@ -1,6 +1,8 @@
 package com.project.lol.ui.materialui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,10 +81,10 @@ fun MaterialTrackScreen(uri: String, onBack: () -> Unit, onOpenArtist: (String) 
             val d = data ?: TrackData(if (error != null) "" else tr("Loading…"), "", "", "", "", emptyList(), 0, "")
             run {
                 Column(
-                    Modifier.fillMaxWidth().statusBarsPadding().padding(top = 48.dp, start = 20.dp, end = 20.dp),
+                    Modifier.fillMaxWidth().statusBarsPadding().verticalScroll(rememberScrollState()).padding(top = 48.dp, start = 20.dp, end = 20.dp, bottom = 120.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    RemoteImage(d.image, Modifier.size(260.dp), MaterialTheme.shapes.large)
+                    RemoteImage(d.image, Modifier.size(if (isTv()) 180.dp else 260.dp), MaterialTheme.shapes.large)
                     Text(d.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp))
                     if (d.plays.isNotEmpty()) {
                         Text(compactCount(d.plays) + " " + tr("plays"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))

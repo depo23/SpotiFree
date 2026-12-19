@@ -75,6 +75,30 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
         MaterialUi.runJs("window.splOpenUserMenu&&window.splOpenUserMenu()")
     }
 
+    // Signing in happens on the web page, so it is shown until the session exists.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(Unit) {
+        val prefs = ctx.getSharedPreferences("spotifree_prefs", android.content.Context.MODE_PRIVATE)
+        var wasLogin = false
+        while (true) {
+            val url = com.project.lol.webview.WebViewHost.webView?.url.orEmpty()
+            val login = url.contains("accounts.spotify.com") || !prefs.getBoolean("LoggedIn", false)
+            if (login != wasLogin) { showHome = !login; wasLogin = login }
+            delay(1500)
+        }
+    }
+
+    // With a remote the hidden web page must not take the focus.
+    val tv = isTv()
+    LaunchedEffect(tv, showHome, screen, showVideo) {
+        if (tv) com.project.lol.webview.WebViewHost.webView?.let {
+            val usable = !showHome && screen == MaterialScreen.None && !showVideo
+            it.isFocusable = usable
+            it.isFocusableInTouchMode = usable
+            if (usable) it.requestFocus() else it.clearFocus()
+        }
+    }
+
     // A Spotify link opened from outside: native screen when there is one, else the web player.
     val link by MaterialLinks.pending.collectAsState()
     LaunchedEffect(link) {
@@ -120,7 +144,8 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        if (showHome && !showVideo && screen != MaterialScreen.Player) {
+        // On TV the pages underneath are removed, or the remote would walk into hidden items.
+        if (showHome && !showVideo && screen != MaterialScreen.Player && (!tv || screen == MaterialScreen.None)) {
             // Home and Library side by side: swipe or tap Library / Home to switch.
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
                 if (page == 0) {
@@ -220,7 +245,7 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
         // Pages opened from home, library or search keep the mini player on top, like Spotify.
         val page = screen
         // Account circle, top right, level with the SpotiFree title.
-        if (showHome && !showVideo && screen != MaterialScreen.Player) {
+        if (showHome && !showVideo && screen != MaterialScreen.Player && (!tv || screen == MaterialScreen.None)) {
             ProfileCircle(onClick = { openProfile() }, modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 20.dp))
         }
         if (!showVideo && state.hasTrack && (page is MaterialScreen.Artist || page is MaterialScreen.Collection || page is MaterialScreen.Track)) {
