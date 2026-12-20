@@ -1,5 +1,3 @@
-## SpotiFree v3.0.0
+## SpotiFree v3.0.1
 
-- Android TV (beta): appears on the TV home screen, runs in landscape with the Material UI, and can be driven with the remote's arrows; the focused item is outlined.
-- TV layouts: album, playlist and player pages use two columns.
-- Sign-in: the web sign-in page is now shown until you are logged in, also on phones with the Material UI.
+- Android TV sign-in helper: on the sign-in page the remote moves an on-screen pointer (arrows, faster when held) and OK clicks; type with the TV keyboard. Nothing typed leaves the sign-in page.

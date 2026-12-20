@@ -1332,8 +1332,19 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
         """.trimIndent(), null)
     }
 
+    override fun onStop() {
+        super.onStop()
+        tvCursor.stop()
+    }
+
+    private val tvCursor by lazy { TvCursor(this) }
+
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean =
+        tvCursor.handle(event) || super.dispatchKeyEvent(event)
+
     override fun onResume() {
         super.onResume()
+        tvCursor.start()
         // Re-read on every return: the user may have just allowed installs in Android settings.
         canInstallState.value = UpdateInstaller.canInstall(this)
         UpdateInstaller.consumeJustUpdated(this)?.let { version ->

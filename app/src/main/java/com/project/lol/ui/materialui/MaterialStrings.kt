@@ -9,6 +9,7 @@ import java.util.Locale
 private val LANGS = listOf("it", "fr", "es", "pt", "tr", "ar", "ru")
 
 private val TABLE: Map<String, List<String>> = mapOf(
+    "tv_pointer_hint" to listOf("Sposta il puntatore con le frecce e premi OK per cliccare", "Déplacez le pointeur avec les flèches, appuyez sur OK pour cliquer", "Mueve el puntero con las flechas y pulsa OK para hacer clic", "Mova o ponteiro com as setas e pressione OK para clicar", "İmleci ok tuşlarıyla hareket ettirin, tıklamak için OK tuşuna basın", "حرّك المؤشر بالأسهم واضغط OK للنقر", "Перемещайте указатель стрелками и нажимайте OK для клика"),
     "Play" to listOf("Riproduci", "Lire", "Reproducir", "Reproduzir", "Oynat", "تشغيل", "Играть"),
     "Download" to listOf("Scarica", "Télécharger", "Descargar", "Baixar", "İndir", "تنزيل", "Скачать"),
     "Downloaded" to listOf("Scaricato", "Téléchargé", "Descargado", "Baixado", "İndirildi", "تم التنزيل", "Скачано"),
@@ -90,6 +91,7 @@ private const val LINK_BODY = "Links to tracks, albums, playlists and artists op
     "In the next screen choose \"Open supported links\" (or \"Open by default\") and select all the links."
 
 fun tr(en: String): String {
+    if (en == "tv_pointer_hint" && LANGS.indexOf(Locale.getDefault().language) < 0) return "Move the pointer with the arrows, press OK to click"
     if (en == "link_dialog_body" && LANGS.indexOf(Locale.getDefault().language) < 0) return LINK_BODY
     val i = LANGS.indexOf(Locale.getDefault().language)
     return if (i < 0) en else TABLE[en]?.get(i) ?: en
