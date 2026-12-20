@@ -91,6 +91,16 @@ class SpotifyWebChromeClient(
             try { it.destroy() } catch (_: Exception) {}
         }
         val context = view?.context ?: return false
+        // Account pages open in a new window on the web; load them in the app's own view instead.
+        val opener = view
+        fun openedHere(child: WebView?, url: String?): Boolean {
+            val host = url?.let { runCatching { it.toUri().host?.lowercase() }.getOrNull() } ?: return false
+            if (host != "spotify.com" && !host.endsWith(".spotify.com")) return false
+            Logger.i(TAG, "account page opened in app: $host")
+            opener.loadUrl(url)
+            child?.stopLoading()
+            return true
+        }
         val newWebView = WebView(context).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -99,6 +109,7 @@ class SpotifyWebChromeClient(
             webViewClient = object : WebViewClient() {
                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                     super.onPageStarted(view, url, favicon)
+                    if (openedHere(view, url)) return
                     if (url != null) {
                         if (isGoogleUrl(url)) {
                             view?.evaluateJavascript(GoogleSpoof.CONTENT, null)
@@ -120,6 +131,7 @@ class SpotifyWebChromeClient(
                 @Suppress("DEPRECATION")
                 override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
                     val targetUrl = url ?: return false
+                    if (openedHere(view, targetUrl)) return true
                     val allowed = isSpotifyUrl(targetUrl) || isOAuthUrl(targetUrl)
                     if (!allowed) {
                         Logger.w(TAG, "child window blocked: $targetUrl")

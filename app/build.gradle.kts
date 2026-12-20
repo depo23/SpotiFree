@@ -22,8 +22,8 @@ android {
         applicationId = "com.spotifree.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 303
-        versionName = "3.0.3"
+        versionCode = 310
+        versionName = "3.1.0"
         // Where automatic and manual update checks look. Each build must update from the
         // releases signed with its own key.
         buildConfigField("String", "UPDATE_REPO", "\"${project.findProperty("updateRepo") ?: "depo23/SpotiFree"}\"")
@@ -83,6 +83,7 @@ dependencies {
     implementation(libs.tabler.icons)
     implementation(libs.compose.foundation)
     implementation(libs.activity.compose)
+    implementation(libs.zxing.core)
     implementation(libs.lifecycle.runtime.compose)
     debugImplementation(libs.compose.ui.tooling)
 

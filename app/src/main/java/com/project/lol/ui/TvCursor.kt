@@ -24,11 +24,17 @@ import com.project.lol.webview.WebViewHost
 class TvCursor(private val activity: Activity) {
     private var view: Pointer? = null
     private var hinted = false
+    private var pairing: TvPairing.Host? = null
     private val tick = object : Runnable {
         override fun run() {
             val web = target()
-            if (web == null) hide() else {
+            if (web == null) {
+                hide()
+                pairing?.close()
+                pairing = null
+            } else {
                 show()
+                if (pairing == null) pair()
                 // Sign-in pages are tall phone-style columns: shrink them so the whole form fits the screen.
                 web.evaluateJavascript("document.documentElement.style.zoom='0.6'", null)
             }
@@ -44,6 +50,17 @@ class TvCursor(private val activity: Activity) {
 
     fun stop() {
         activity.window.decorView.removeCallbacks(tick)
+        pairing?.close()
+        pairing = null
+    }
+
+    private fun pair() {
+        val root = activity.findViewById<FrameLayout>(android.R.id.content) ?: return
+        val host = TvPairing.Host(activity) {
+            activity.getSharedPreferences("spotifree_prefs", Context.MODE_PRIVATE).edit().putBoolean("LoggedIn", true).apply()
+            WebViewHost.webView?.loadUrl("https://open.spotify.com/")
+        }
+        if (host.open(root)) pairing = host
     }
 
     /** The web view when it shows a sign-in page (anything that is not the player), else null. */

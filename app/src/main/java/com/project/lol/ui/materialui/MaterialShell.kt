@@ -82,7 +82,9 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
         var wasLogin = false
         while (true) {
             val url = com.project.lol.webview.WebViewHost.webView?.url.orEmpty()
-            val login = url.contains("accounts.spotify.com") || !prefs.getBoolean("LoggedIn", false)
+            // Sign-in and account pages live outside the player: uncover the web view for them.
+            val outsidePlayer = url.startsWith("http") && !url.startsWith("https://open.spotify.com")
+            val login = outsidePlayer || !prefs.getBoolean("LoggedIn", false)
             if (login != wasLogin) { showHome = !login; wasLogin = login }
             delay(1500)
         }

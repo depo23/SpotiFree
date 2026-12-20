@@ -253,6 +253,7 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
         applyOrientation()
         applyKeepScreenOn()
 
+        TvPairing.handleIntent(this, intent)
         captureMediaSearch(intent)
         extractSpotifyLink(intent)?.let { routeLink(it) }
         if (!isTvDevice(this) && pendingLink == null && LinkHandlerCheck.shouldPrompt(this, prefs)) linkPromptOpen.value = true
@@ -1412,6 +1413,7 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (TvPairing.handleIntent(this, intent)) return
         if (captureMediaSearch(intent)) {
             webView?.let { view ->
                 if (isPlayerUrl(view.url)) {
