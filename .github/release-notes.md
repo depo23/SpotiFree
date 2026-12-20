@@ -1,3 +1,4 @@
-## SpotiFree v3.0.1
+## SpotiFree v3.0.2
 
-- Android TV sign-in helper: on the sign-in page the remote moves an on-screen pointer (arrows, faster when held) and OK clicks; type with the TV keyboard. Nothing typed leaves the sign-in page.
+- Android TV: typing on web pages now asks for the full-screen landscape keyboard, instead of the side panel that could be cut off.
+- Android TV: the sign-in pointer message also shows the system WebView version, for troubleshooting.

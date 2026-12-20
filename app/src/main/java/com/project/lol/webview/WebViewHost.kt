@@ -5,13 +5,26 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import android.webkit.WebView
+import com.project.lol.ui.materialui.isTvDevice
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.project.lol.bridge.SpotifyBridge
 import com.project.lol.util.Logger
 import java.lang.ref.WeakReference
+
+/** On a TV the side keyboard of a web page can be clipped; ask for the full-screen landscape one. */
+private class TvWebView(context: Context) : WebView(context) {
+    override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection? {
+        val connection = super.onCreateInputConnection(outAttrs)
+        outAttrs.imeOptions = outAttrs.imeOptions and
+            (EditorInfo.IME_FLAG_NO_FULLSCREEN or EditorInfo.IME_FLAG_NO_EXTRACT_UI).inv()
+        return connection
+    }
+}
 
 object WebViewHost {
 
@@ -52,7 +65,7 @@ object WebViewHost {
         webView?.let { return it }
         val app = context.applicationContext
         val bridgeRef = bridgeFor(app)
-        val view = WebView(app)
+        val view = if (isTvDevice(app)) TvWebView(app) else WebView(app)
         view.layoutParams = ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT

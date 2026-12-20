@@ -9,6 +9,7 @@ import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.webkit.WebView
 import android.widget.FrameLayout
 import android.widget.Toast
 import com.project.lol.ui.materialui.isTvDevice
@@ -56,7 +57,9 @@ class TvCursor(private val activity: Activity) {
         view = p
         if (!hinted) {
             hinted = true
-            Toast.makeText(activity, tr("tv_pointer_hint"), Toast.LENGTH_LONG).show()
+            // The engine version helps to tell why Spotify refuses a sign-in on a given TV.
+            val engine = WebView.getCurrentWebViewPackage()?.versionName.orEmpty()
+            Toast.makeText(activity, tr("tv_pointer_hint") + "\nWebView $engine", Toast.LENGTH_LONG).show()
         }
         return p
     }
