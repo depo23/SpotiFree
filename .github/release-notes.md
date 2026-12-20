@@ -1,4 +1,4 @@
-## SpotiFree v3.0.2
+## SpotiFree v3.0.3
 
-- Android TV: typing on web pages now asks for the full-screen landscape keyboard, instead of the side panel that could be cut off.
-- Android TV: the sign-in pointer message also shows the system WebView version, for troubleshooting.
+- Android TV: the sign-in page is scaled down so the whole form, including "Email + Password Classic Login", fits on the screen.
+- Android TV: full-screen landscape keyboard request and WebView version shown at sign-in (from v3.0.2).

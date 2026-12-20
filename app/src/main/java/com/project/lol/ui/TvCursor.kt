@@ -26,7 +26,12 @@ class TvCursor(private val activity: Activity) {
     private var hinted = false
     private val tick = object : Runnable {
         override fun run() {
-            if (target() == null) hide() else show()
+            val web = target()
+            if (web == null) hide() else {
+                show()
+                // Sign-in pages are tall phone-style columns: shrink them so the whole form fits the screen.
+                web.evaluateJavascript("document.documentElement.style.zoom='0.6'", null)
+            }
             activity.window.decorView.postDelayed(this, 700)
         }
     }
@@ -42,7 +47,7 @@ class TvCursor(private val activity: Activity) {
     }
 
     /** The web view when it shows a sign-in page (anything that is not the player), else null. */
-    private fun target(): View? {
+    private fun target(): WebView? {
         val web = WebViewHost.webView ?: return null
         val url = web.url ?: return null
         if (!web.isShown || !url.startsWith("http") || url.startsWith("https://open.spotify.com")) return null
