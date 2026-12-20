@@ -129,7 +129,7 @@ fun MaterialHomeScreen(onOpenArtist: (String) -> Unit, onOpenCollection: (String
                 LazyColumn(contentPadding = PaddingValues(top = 8.dp, bottom = 180.dp), modifier = Modifier.statusBarsPadding()) {
                     item {
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp),
+                            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = if (isTv()) 52.dp else 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
