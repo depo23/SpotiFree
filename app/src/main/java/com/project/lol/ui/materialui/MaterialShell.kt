@@ -1,5 +1,9 @@
 package com.project.lol.ui.materialui
 
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
@@ -113,14 +117,30 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
     var videoDismissed by remember { mutableStateOf(false) }
     val showVideo = state.video && !videoDismissed && (screen == MaterialScreen.None || screen == MaterialScreen.Player)
 
-    // With a remote the hidden web page must not take the focus.
+    // With a remote, focus must live in the Material screens, never in the web page hidden under them.
     val tv = isTv()
+    val hostView = androidx.compose.ui.platform.LocalView.current
+    val tvFocus = remember { FocusRequester() }
+    var tvFocused by remember { mutableStateOf(false) }
     LaunchedEffect(tv, showHome, screen, showVideo) {
-        if (tv) com.project.lol.webview.WebViewHost.webView?.let {
-            val usable = !showHome && screen == MaterialScreen.None && !showVideo
-            it.isFocusable = usable
-            it.isFocusableInTouchMode = usable
-            if (usable) it.requestFocus() else it.clearFocus()
+        if (!tv) return@LaunchedEffect
+        val usable = !showHome && screen == MaterialScreen.None && !showVideo
+        // Kept running: the page or a late-loading list can move or drop the focus at any time.
+        while (true) {
+            com.project.lol.webview.WebViewHost.webView?.let { web ->
+                web.isFocusable = usable
+                web.isFocusableInTouchMode = usable
+                (web.parent as? android.view.ViewGroup)?.descendantFocusability =
+                    if (usable) android.view.ViewGroup.FOCUS_AFTER_DESCENDANTS else android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS
+                if (usable) {
+                    if (!web.hasFocus()) web.requestFocus()
+                } else if (web.hasFocus() || !tvFocused) {
+                    web.clearFocus()
+                    hostView.requestFocusFromTouch()
+                    runCatching { tvFocus.requestFocus() }
+                }
+            }
+            delay(600)
         }
     }
 
@@ -145,7 +165,7 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().focusRequester(tvFocus).onFocusChanged { tvFocused = it.hasFocus }.focusGroup()) {
         // On TV the pages underneath are removed, or the remote would walk into hidden items.
         if (showHome && !showVideo && screen != MaterialScreen.Player && (!tv || screen == MaterialScreen.None)) {
             // Home and Library side by side: swipe or tap Library / Home to switch.
