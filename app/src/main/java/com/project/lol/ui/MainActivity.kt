@@ -1320,6 +1320,7 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
 
     override fun onStop() {
         super.onStop()
+        tvCursor.stop()
         Logger.i(TAG, "activity stopped: suspending webview loops")
         WebViewHost.detach(this)
         webView?.evaluateJavascript("""
@@ -1330,11 +1331,6 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
                 if(typeof cssint !== 'undefined' && cssint) { clearInterval(cssint); cssint = null; window.__splWasCssint = true; }
             } catch(e) {}
         """.trimIndent(), null)
-    }
-
-    override fun onStop() {
-        super.onStop()
-        tvCursor.stop()
     }
 
     private val tvCursor by lazy { TvCursor(this) }
