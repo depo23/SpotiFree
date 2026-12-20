@@ -88,17 +88,6 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
         }
     }
 
-    // With a remote the hidden web page must not take the focus.
-    val tv = isTv()
-    LaunchedEffect(tv, showHome, screen, showVideo) {
-        if (tv) com.project.lol.webview.WebViewHost.webView?.let {
-            val usable = !showHome && screen == MaterialScreen.None && !showVideo
-            it.isFocusable = usable
-            it.isFocusableInTouchMode = usable
-            if (usable) it.requestFocus() else it.clearFocus()
-        }
-    }
-
     // A Spotify link opened from outside: native screen when there is one, else the web player.
     val link by MaterialLinks.pending.collectAsState()
     LaunchedEffect(link) {
@@ -121,6 +110,17 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
 
     var videoDismissed by remember { mutableStateOf(false) }
     val showVideo = state.video && !videoDismissed && (screen == MaterialScreen.None || screen == MaterialScreen.Player)
+
+    // With a remote the hidden web page must not take the focus.
+    val tv = isTv()
+    LaunchedEffect(tv, showHome, screen, showVideo) {
+        if (tv) com.project.lol.webview.WebViewHost.webView?.let {
+            val usable = !showHome && screen == MaterialScreen.None && !showVideo
+            it.isFocusable = usable
+            it.isFocusableInTouchMode = usable
+            if (usable) it.requestFocus() else it.clearFocus()
+        }
+    }
 
     fun enterVideo() {
         videoDismissed = false
