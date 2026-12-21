@@ -23,6 +23,15 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.platform.LocalDensity
+import kotlinx.coroutines.launch
 
 /** True on Android TV and other devices driven by a remote. */
 fun isTvDevice(ctx: Context): Boolean =
@@ -65,4 +74,24 @@ fun Modifier.tvFocusRing(): Modifier = composed {
                 )
             }
         }
+}
+
+/**
+ * On TV, Down at the last row that is composed scrolls the list instead of jumping to the mini player
+ * below it. Rows past the screen do not exist until scrolled to, so the remote could never reach them.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+fun Modifier.tvScrollDown(state: LazyListState): Modifier {
+    if (!isTv()) return this
+    val scope = rememberCoroutineScope()
+    val step = with(LocalDensity.current) { 260.dp.toPx() }
+    return this.focusProperties {
+        exit = { dir ->
+            if (dir == FocusDirection.Down && state.canScrollForward) {
+                scope.launch { state.animateScrollBy(step) }
+                FocusRequester.Cancel
+            } else FocusRequester.Default
+        }
+    }
 }

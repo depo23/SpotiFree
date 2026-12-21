@@ -126,7 +126,8 @@ fun MaterialHomeScreen(onOpenArtist: (String) -> Unit, onOpenCollection: (String
         Box(modifier = Modifier.fillMaxSize()) {
             val d = data
             if (d != null) {
-                LazyColumn(contentPadding = PaddingValues(top = 8.dp, bottom = 180.dp), modifier = Modifier.statusBarsPadding()) {
+                val homeList = androidx.compose.foundation.lazy.rememberLazyListState()
+                LazyColumn(state = homeList, contentPadding = PaddingValues(top = 8.dp, bottom = 180.dp), modifier = Modifier.statusBarsPadding().tvScrollDown(homeList)) {
                     item {
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = if (isTv()) 52.dp else 8.dp),

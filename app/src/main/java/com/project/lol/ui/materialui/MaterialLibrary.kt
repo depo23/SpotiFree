@@ -136,7 +136,8 @@ fun MaterialLibraryScreen(onOpen: (LibraryItem) -> Unit, onHome: () -> Unit) {
                     val q = query.trim().lowercase()
                     val shown = list.filter { LibrarySync.chosen(it.uri) != false }.filter { (filter == null || it.kind == filter || (filter == "album" && it.kind == "prerelease")) &&
                         (q.isEmpty() || it.name.lowercase().contains(q) || it.subtitle.lowercase().contains(q)) }
-                    LazyColumn(contentPadding = PaddingValues(top = 8.dp, bottom = 180.dp)) {
+                    val libList = androidx.compose.foundation.lazy.rememberLazyListState()
+                    LazyColumn(state = libList, contentPadding = PaddingValues(top = 8.dp, bottom = 180.dp), modifier = Modifier.tvScrollDown(libList)) {
                         items(shown, key = { it.uri }) { item ->
                             MediaRow(
                                 image = item.image,

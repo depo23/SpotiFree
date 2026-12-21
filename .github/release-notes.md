@@ -1,2 +1,2 @@
-## 3.1.3
-- Material UI is now the only interface; the switch in Settings is removed and existing installs are moved over.
+## 3.1.4
+- TV: pressing Down at the bottom of a list scrolls it, so long lists (artist, album, playlist, Home, Library, search) can be browsed with the remote instead of jumping to the mini player.

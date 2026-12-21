@@ -120,7 +120,8 @@ fun MaterialArtistScreen(uri: String, onBack: () -> Unit, onOpenWeb: (String) ->
         Box(modifier = Modifier.fillMaxSize()) {
             val d = data
             if (d != null) {
-                LazyColumn(contentPadding = PaddingValues(bottom = 120.dp)) {
+                val artistList = androidx.compose.foundation.lazy.rememberLazyListState()
+                LazyColumn(state = artistList, contentPadding = PaddingValues(bottom = 120.dp), modifier = Modifier.tvScrollDown(artistList)) {
                     item {
                         Box(modifier = Modifier.fillMaxWidth().height(300.dp)) {
                             RemoteImage(d.image, Modifier.fillMaxSize(), RoundedCornerShape(0.dp))

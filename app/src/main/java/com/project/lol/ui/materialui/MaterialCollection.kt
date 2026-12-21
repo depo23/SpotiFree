@@ -142,7 +142,7 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
             when {
                 d != null -> Row(Modifier.fillMaxSize()) {
                     if (tv) Column(Modifier.width(360.dp).statusBarsPadding().verticalScroll(rememberScrollState())) { header(d) }
-                    LazyColumn(state = list, contentPadding = PaddingValues(top = if (tv) 48.dp else 0.dp, bottom = 180.dp), modifier = Modifier.weight(1f).statusBarsPadding()) {
+                    LazyColumn(state = list, contentPadding = PaddingValues(top = if (tv) 48.dp else 0.dp, bottom = 180.dp), modifier = Modifier.weight(1f).statusBarsPadding().tvScrollDown(list)) {
                     if (!tv) item { header(d) }
                     items(d.tracks) { t ->
                         MediaRow(

@@ -137,6 +137,7 @@ fun MaterialSearchScreen(
         hits.filter { it.type == "artist" }.take(2).forEach { MaterialStore.prefetchArtist(ctx, it.uri) }
     }
 
+    val searchList = androidx.compose.foundation.lazy.rememberLazyListState()
     fun open(hit: SearchHit) {
         saveQuery(query)
         when (hit.type) {
@@ -235,6 +236,8 @@ fun MaterialSearchScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     else -> LazyColumn(
+                        state = searchList,
+                        modifier = Modifier.tvScrollDown(searchList),
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
