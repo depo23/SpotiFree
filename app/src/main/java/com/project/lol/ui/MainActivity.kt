@@ -223,13 +223,8 @@ class MainActivity : ComponentActivity(), WebViewHost.UiHost {
         super.onCreate(savedInstanceState)
 
         prefs = getSharedPreferences("spotifree_prefs", MODE_PRIVATE)
-        // A TV is driven by the remote: only the Material UI works with it.
-        if (isTvDevice(this)) prefs.edit().putBoolean("MaterialUi", true).apply()
-        // New installs start with the Material UI; updates keep the user's choice.
-        if (!prefs.contains("MaterialUi")) {
-            val info = packageManager.getPackageInfo(packageName, 0)
-            if (info.firstInstallTime == info.lastUpdateTime) prefs.edit().putBoolean("MaterialUi", true).apply()
-        }
+        // Material UI is the only interface; the old switch is gone, so old installs are moved over.
+        prefs.edit().putBoolean("MaterialUi", true).apply()
 
         contentResolver.registerContentObserver(Settings.System.CONTENT_URI, true, volumeObserver)
 
