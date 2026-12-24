@@ -1,2 +1,2 @@
-## 3.1.4
-- TV: pressing Down at the bottom of a list scrolls it, so long lists (artist, album, playlist, Home, Library, search) can be browsed with the remote instead of jumping to the mini player.
+## 3.1.5
+- With no network at launch, the app opens your downloaded songs automatically. The Offline mode setting is not changed, so the next launch with a network is normal.

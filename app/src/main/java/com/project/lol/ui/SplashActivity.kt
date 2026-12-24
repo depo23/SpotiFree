@@ -7,6 +7,10 @@ import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import kotlinx.coroutines.withContext
+import com.project.lol.offline.OfflineStore
+import android.net.NetworkCapabilities
+import android.net.ConnectivityManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -139,7 +143,11 @@ class SplashActivity : ComponentActivity() {
             }
 
             LaunchedEffect(Unit) {
-                if (prefs.getBoolean("OfflineMode", false)) {
+                // Without a network the web player cannot load: open the downloaded songs instead.
+                // The OfflineMode setting is left alone, so the next launch with a network is normal.
+                val noNetwork = !hasNetwork() &&
+                    withContext(Dispatchers.IO) { OfflineStore.loadSongs(this@SplashActivity).isNotEmpty() }
+                if (noNetwork || prefs.getBoolean("OfflineMode", false)) {
                     startActivity(Intent(this@SplashActivity, OfflineActivity::class.java))
                     fadeTransition()
                     finish()
@@ -221,6 +229,12 @@ class SplashActivity : ComponentActivity() {
             permissions += Manifest.permission.BLUETOOTH_CONNECT
         }
         return permissions
+    }
+
+    private fun hasNetwork(): Boolean {
+        val cm = getSystemService(ConnectivityManager::class.java) ?: return true
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork ?: return false) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     override fun attachBaseContext(newBase: Context) {
