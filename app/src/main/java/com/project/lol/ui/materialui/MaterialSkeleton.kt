@@ -113,7 +113,6 @@ fun MediaRow(
     trailing: String? = null,
     round: Boolean = false,
     size: Int = 48,
-    onSubtitleClick: (() -> Unit)? = null,
     shareUri: String? = null
 ) {
     Row(
@@ -123,8 +122,7 @@ fun MediaRow(
         if (image != null) RemoteImage(image, Modifier.size(size.dp), if (round) CircleShape else RoundedCornerShape(6.dp))
         Column(Modifier.weight(1f).padding(start = if (image != null) 12.dp else 0.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (subtitle.isNotEmpty()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = if (onSubtitleClick != null) Modifier.clickable(onClick = onSubtitleClick) else Modifier)
+            if (subtitle.isNotEmpty()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (trailing != null) Text(trailing, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp))
         if (shareUri != null) SaveButton(shareUri)

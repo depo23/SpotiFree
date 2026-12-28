@@ -44,6 +44,15 @@ private sealed interface MaterialScreen {
     data class Track(val uri: String) : MaterialScreen
 }
 
+/** Uri of the playing track's first artist, empty when it cannot be resolved. */
+private suspend fun currentArtistUri(): String = try {
+    val id = JSONObject(MaterialCalls.call("track", JSONObject.quote(""))).optString("id", "")
+    if (id.isEmpty()) "" else JSONObject(MaterialCalls.call("trackInfo", JSONObject.quote("spotify:track:$id")))
+        .optJSONArray("artists")?.optJSONObject(0)?.optString("uri", "") ?: ""
+} catch (e: kotlin.coroutines.cancellation.CancellationException) {
+    throw e
+} catch (_: Exception) { "" }
+
 /** Native player, search and artist page drawn over the web page (beta). */
 @Composable
 fun MaterialShell(onSleepTimer: () -> Unit) {
@@ -236,7 +245,14 @@ fun MaterialShell(onSleepTimer: () -> Unit) {
             MaterialFullPlayer(
                 state = state,
                 onClose = { back() },
-                onArtist = { open(MaterialScreen.Search(state.artist)) },
+                onArtist = {
+                    val name = state.artist
+                    pagerScope.launch {
+                        val uri = currentArtistUri()
+                        // The player may have been closed while the lookup ran.
+                        if (screen == MaterialScreen.Player) open(if (uri.isNotEmpty()) MaterialScreen.Artist(uri) else MaterialScreen.Search(name))
+                    }
+                },
                 onSleepTimer = onSleepTimer
             )
         }

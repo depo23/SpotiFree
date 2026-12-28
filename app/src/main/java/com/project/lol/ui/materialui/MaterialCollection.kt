@@ -150,7 +150,6 @@ fun MaterialCollectionScreen(uri: String, onBack: () -> Unit, onOpenArtist: (Str
                             title = t.name,
                             subtitle = t.artist,
                             shareUri = t.uri,
-                            onSubtitleClick = if (t.artistUri.isNotEmpty()) ({ onOpenArtist(t.artistUri) }) else null,
                             trailing = if (t.durationMs > 0) (t.durationMs / 1000).let { s -> String.format(Locale.US, "%d:%02d", s / 60, s % 60) } else null,
                             onClick = { MaterialUi.runJs("playFromUri(${JSONObject.quote(t.uri)}, ${JSONObject.quote(uri)})") }
                         )

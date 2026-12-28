@@ -1,2 +1,3 @@
-## 3.1.5
-- With no network at launch, the app opens your downloaded songs automatically. The Offline mode setting is not changed, so the next launch with a network is normal.
+## 3.1.6
+- Tapping anywhere on a song row in albums and playlists (cover, title or artist) plays it.
+- Tapping the artist name in the full screen player opens the artist page.
